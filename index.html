@@ -482,7 +482,7 @@ const teamVotes=date=>`<div class="stack">${[...team()].sort((a,b)=>(logs[date+'
 
 const SAY={train:['Hoy toca nadar','Al agua, pato','El lago no se cruza solo','Un largo a la vez','Hoy se suman metros'],rest:['Descansar también es entrenar','Hoy descansan los hombros','Día seco, piernas arriba']};
 function greet(){
-  const p=plan(today),list=SAY[p&&(goes[today+'_'+me]||{}).v!==0?'train':'rest'];
+  const p=plan(today),list=SAY.train;
   $('greet').textContent=p&&p.race?'Hoy es el cruce':completed(today)?'Bien nadado hoy':list[Math.floor(D(today)/864e5)%list.length];
 }
 // secciones terminadas
