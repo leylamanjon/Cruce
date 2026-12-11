@@ -506,9 +506,9 @@ function drawCal(){
   let h='<span></span>'.repeat((new Date(y,m,1).getDay()+6)%7);
   for(let i=1,n=new Date(y,m+1,0).getDate();i<=n;i++){
     const date=ymd(new Date(y,m,i)),p=plan(date),party=PARTY.includes(date.slice(5));
-    const g=team().map(id=>[id,going(date,id)]).filter(x=>x[1]),names=k=>esc(g.filter(x=>x[1]===k).map(x=>who(x[0]).name).join(', '));
-    const label=nice(date)+(party?', cumpleaños':'')+(p?p.race?', el cruce':', hay entreno':'')+(names('si')?(date<today?', fueron ':', van ')+names('si'):'')+(names('no')?(date<today?', no fueron ':', no van ')+names('no'):'');
-    h+=`<button data-d="${date}" class="${date===today?'today':''}" aria-pressed="${date===sel}"${date===today?' aria-current="date"':''} aria-label="${label}"><span class="n">${i}${party?HAT:''}</span><span class="who" aria-hidden="true">${p&&p.race?'cruce':g.map(([id,k])=>avatar(id,k==='no'?'mini off':'mini')).join('')}</span></button>`;
+    const g=team().filter(id=>logs[date+'_'+id]),names=esc(g.map(id=>who(id).name).join(', '));
+    const label=nice(date)+(party?', cumpleaños':'')+(p?p.race?', el cruce':', hay entreno':'')+(names?', nadaron '+names:'');
+    h+=`<button data-d="${date}" class="${date===today?'today':''}" aria-pressed="${date===sel}"${date===today?' aria-current="date"':''} aria-label="${label}"><span class="n">${i}${party?HAT:''}</span><span class="who" aria-hidden="true">${p&&p.race?'cruce':g.map(id=>avatar(id,'mini')).join('')}</span></button>`;
   }
   $('grid').innerHTML=h;
   const p=plan(sel),past=sel<=today,mine=going(sel,me);
