@@ -53,7 +53,8 @@ input[type="range"]{padding:0;border:0;background:transparent;accent-color:var(-
 #mode{gap:0;flex-wrap:nowrap}#mode button{flex:1}
 #metaGen,#metaTimes{gap:var(--s4)}
 #metaTabs{gap:0;flex-wrap:nowrap}#metaTabs button{flex:1}
-.mate .bar{margin:var(--s2) 0}
+.mark{display:flex;flex-direction:column;gap:var(--s1)}
+.met{color:var(--link)}button.icon[aria-pressed="true"]{color:var(--link)}
 #note{flex:none}#dock.compact #note span{display:none}#dock.compact #note{width:var(--tap);padding:0}
 #noteList>div>button{width:100%;justify-content:flex-start}#noteList>div>button .muted{margin-left:auto}
 ol{margin:0;padding-left:var(--s4);display:flex;flex-direction:column;gap:var(--s2)}
@@ -187,7 +188,6 @@ section:not([hidden]),#day.in{animation:rise .35s ease-out}
 <div class="photo"><div id="photo"></div><button class="primary" id="pick" aria-label="Cambiar foto"><svg class="ms" viewBox="0 0 32 32" aria-hidden="true"><path d="M29,26H3a1,1,0,0,1-1-1V8A1,1,0,0,1,3,7H9.46l1.71-2.55A1,1,0,0,1,12,4h8a1,1,0,0,1,.83.45L22.54,7H29a1,1,0,0,1,1,1V25A1,1,0,0,1,29,26ZM4,24H28V9H22a1,1,0,0,1-.83-.45L19.46,6H12.54L10.83,8.55A1,1,0,0,1,10,9H4Z"/><path d="M16,22a6,6,0,1,1,6-6A6,6,0,0,1,16,22Zm0-10a4,4,0,1,0,4,4A4,4,0,0,0,16,12Z"/></svg></button><input type="file" id="file" accept="image/*" hidden></div>
 <label>Nombre<input id="name" maxlength="24"></label>
 <label>Mis metas<textarea id="goal" rows="3" maxlength="400" placeholder="Ej. nadar mi posta sin parar"></textarea></label>
-<fieldset><legend>Qué días voy a nadar (opcional)</legend><div class="week" id="myDays"></div></fieldset>
 <label>Mi ritmo cada 100 m<input id="pace" placeholder="1:45"></label>
 <button class="primary" id="save">Guardar</button>
 <p class="muted" id="saved" role="status"></p>
@@ -213,8 +213,8 @@ section:not([hidden]),#day.in{animation:rise .35s ease-out}
 <fieldset><legend>Dónde</legend><div class="row" id="mEnv"></div></fieldset>
 <fieldset><legend>Distancia</legend><div class="row" id="mDist"></div></fieldset>
 <label id="mOtherL" hidden>Otra distancia en metros<input id="mOther" inputmode="numeric" maxlength="5" autocomplete="off"></label>
-<label>Mi mejor tiempo en competencia (opcional)<input id="mBest" placeholder="1:45,3" autocomplete="off"></label>
-<label>Mi meta (opcional)<input id="mGoal" placeholder="1:40" autocomplete="off"></label>
+<label>Mi mejor tiempo en competencia (opcional)<input id="mBest" class="tm" inputmode="numeric" placeholder="hh.mm:ss" autocomplete="off"></label>
+<label>Mi meta (opcional)<input id="mGoal" class="tm" inputmode="numeric" placeholder="hh.mm:ss" autocomplete="off"></label>
 <p class="muted" id="mErr" role="status"></p>
 <button class="primary" id="mSave" disabled>Guardar</button>
 <button id="mDel" hidden>Borrar prueba</button>
@@ -222,7 +222,7 @@ section:not([hidden]),#day.in{animation:rise .35s ease-out}
 
 <dialog id="noteSheet" aria-labelledby="noteTitle">
 <div class="head"><h2 id="noteTitle">Anotar tiempos</h2><button class="icon" id="noteClose" aria-label="Cerrar"><svg class="ms" viewBox="0 0 32 32" aria-hidden="true"><path d="M17.4141 16 24 9.4141 22.5859 8 16 14.5859 9.4143 8 8 9.4141 14.5859 16 8 22.5859 9.4143 24 16 17.4141 22.5859 24 24 22.5859 17.4141 16z"/></svg></button></div>
-<p class="muted">Escribe el tiempo de una repetición, o el promedio. Ej. 58,4 · 1:40 · 1:15:30</p>
+<p class="muted">Escribe el tiempo de una repetición, o el promedio. Los números entran solos: 1 4 0 → 00.01:40</p>
 <div class="stack" id="noteList"></div>
 <p class="muted" id="noteErr" role="status"></p>
 <button class="primary" id="noteSave" disabled>Guardar</button>
@@ -366,12 +366,11 @@ const D=s=>new Date(s+'T12:00:00');
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const nice=(date,o={weekday:'long',day:'numeric',month:'long'})=>D(date).toLocaleDateString('es-BO',o);
 const START='2026-12-01',RACE='2027-05-15',METERS=3000;
-const DAYS=['lu','ma','mi','ju','vi','sá','do'],GEAR=['tabla','pull buoy','aletas','paletas','snorkel'];
-const clean=a=>Array.isArray(a)?[...new Set(a.filter(n=>n>=1&&n<=7))]:[2,4,6];
+const GEAR=['tabla','pull buoy','aletas','paletas','snorkel'];
 
 const stored=ls.get('vane-people');
 let people=stored&&stored.yo?{yo:stored.yo}:{},votes=ls.get('vane-votes')||{},me='yo';
-let marks=ls.get('vane-marks')||[],notes=ls.get('vane-notes')||{},goes=ls.get('vane-go')||{},logs=ls.get('vane-log')||{},db=null,state='loading',canWrite=true,votesReady=false,queue=Promise.resolve();
+let msgs=ls.get('vane-msgs')||{},marks=ls.get('vane-marks')||[],notes=ls.get('vane-notes')||{},goes=ls.get('vane-go')||{},logs=ls.get('vane-log')||{},db=null,state='loading',canWrite=true,votesReady=false,queue=Promise.resolve();
 let today=ymd(new Date()),sel=today,view=D(today),custom=null,editable=false,edited=false,draft=null;
 
 const who=id=>({name:id===me?'Tú':'Nadadora',pace:105,goal:'',...(people[id]||{})});
@@ -387,7 +386,7 @@ const avatar=(id,size)=>{const p=who(id),c='av'+(size?' '+(size===true?'big':siz
 function plan(date){
   if(date===RACE)return {race:true};
   const d=D(date),wd=d.getDay()||7;
-  if(date<START||date>RACE||(!clean(who(me).days).includes(wd)&&(goes[date+'_'+me]||{}).v!==1))return null;
+  if(date<START||date>RACE)return null;
   const week=Math.floor((d-D('2026-11-30'))/6048e5),last=Math.floor((D(RACE)-D('2026-11-30'))/6048e5);
   let f=['resistencia','ritmo',week<last*.55?'técnica':'velocidad','resistencia','ritmo','aguas abiertas','suave'];
   if(week===last)f=['suave','ritmo','técnica','suave','suave','suave','suave'];
@@ -466,21 +465,20 @@ function renderDock(){
 function going(date,id){
   if(date<START||date>=RACE||!people[id])return null;
   if(logs[date+'_'+id])return 'si';
-  const o=(goes[date+'_'+id]||{}).v,usual=clean(people[id].days).includes(D(date).getDay()||7);
-  if(date<today)return date>=LAUNCH&&(o!==undefined||usual)?'no':null;
-  return o===0?'no':o===1||usual?'si':null;
+  const o=(goes[date+'_'+id]||{}).v;
+  if(date<today)return date>=LAUNCH?'no':null;
+  return o===0?'no':'si';
 }
 async function attend(){
   if(db&&!votesReady){toast('Todavía cargando');return}
   const id=sel+'_'+me,was=goes[id],v=going(sel,me)==='si'?0:1;
-  const usual=clean(who(me).days).includes(D(sel).getDay()||7);
-  if(!!v===usual)delete goes[id];else goes[id]={date:sel,slot:me,v};
+  if(v)delete goes[id];else goes[id]={date:sel,slot:me,v};
   const draw=()=>{renderCal();if(!(custom&&edited)){make();renderWorkout()}};
   draw();
   save().catch(()=>{was?goes[id]=was:delete goes[id];draw();toast('No se guardó')});
 }
 const swam=l=>`${num(l.m)} m · ${Math.max(1,Math.round(l.s/60))} min`;
-const teamVotes=date=>`<div class="stack">${team().map(id=>{const x=votes[date+'_'+id],l=logs[date+'_'+id],st=going(date,id),skip=date===today&&(goes[date+'_'+id]||{}).v===0;return `<div class="mate">${avatar(id,st==='no'?'off':'')}<div><p>${esc(who(id).name)}</p><p class="muted">${l?swam(l):skip?'Hoy no voy':date===today?'Hoy no fui':'No fui'}</p></div>${x?`${ic(x.v>0?'thumb_up':'thumb_down',`role="img" aria-label="${x.v>0?'le gustó':'no le gustó'}"`)}`:''}</div>`}).join('')}</div>`;
+const teamVotes=date=>`<div class="stack">${[...team()].sort((a,b)=>(logs[date+'_'+b]?1:0)-(logs[date+'_'+a]?1:0)||who(a).name.localeCompare(who(b).name,'es')).map(id=>{const x=votes[date+'_'+id],l=logs[date+'_'+id],st=going(date,id),skip=date===today&&(goes[date+'_'+id]||{}).v===0;return `<div class="mate">${avatar(id,l?'':'off')}<div><p>${esc(who(id).name)}</p><p class="muted">${l?swam(l):skip?'Hoy no voy':date===today?'Hoy no fui':'No fui'}</p>${msgs[date+'_'+id]?`<p>${esc(msgs[date+'_'+id].t)}</p>`:''}</div>${x?`${ic(x.v>0?'thumb_up':'thumb_down',`role="img" aria-label="${x.v>0?'le gustó':'no le gustó'}"`)}`:''}</div>`}).join('')}</div>`;
 
 const SAY={train:['Hoy toca nadar','Al agua, pato','El lago no se cruza solo','Un largo a la vez','Hoy se suman metros'],rest:['Descansar también es entrenar','Hoy descansan los hombros','Día seco, piernas arriba']};
 function greet(){
@@ -535,7 +533,7 @@ function drawCal(){
   }
   $('grid').innerHTML=h;
   const p=plan(sel),past=sel<=today,mine=going(sel,me);
-  const att=sel>=today&&sel>=START&&sel<RACE&&people[me]&&!logs[sel+'_'+me]?`<button data-att>${sel===today?'Hoy':'Ese día'} ${mine==='si'?'no voy':'voy'}</button>`:'';
+  const att=sel>=today&&sel>=START&&sel<RACE&&people[me]&&!logs[sel+'_'+me]?`<button data-att>${mine==='si'?(sel===today?'Hoy no voy':'No voy'):(sel===today?'Hoy voy':'Voy')}</button>`:'';
   const list=past&&(p||team().some(id=>going(sel,id)))?teamVotes(sel):'';
   if(p&&p.race)$('day').innerHTML='<h2>Día del cruce</h2>';
   else if(p)$('day').innerHTML=`<button class="primary" data-go>${ic('pool')}Ver entreno</button>${att}${list}`;
@@ -556,12 +554,13 @@ const teamAgain=()=>{custom=null;editable=false};
 
 // cada una guarda sus votos y lo que nadó en su propio documento
 async function save(){
-  if(!db){ls.set('vane-votes',votes);ls.set('vane-log',logs);ls.set('vane-go',goes);ls.set('vane-marks',marks);ls.set('vane-notes',notes);return}
-  const days={},log={},go={};
+  if(!db){ls.set('vane-votes',votes);ls.set('vane-log',logs);ls.set('vane-go',goes);ls.set('vane-msgs',msgs);ls.set('vane-marks',marks);ls.set('vane-notes',notes);return}
+  const days={},log={},go={},ms={};
+  Object.values(msgs).forEach(x=>{if(x.slot===me)ms[x.date]=x.t});Object.keys(ms).sort().slice(0,-120).forEach(k=>delete ms[k]);
   Object.values(goes).forEach(x=>{if(x.slot===me)go[x.date]=x.v});
   Object.values(votes).forEach(x=>{if(x.slot===me)days[x.date]=x.v});
   Object.values(logs).forEach(x=>{if(x.slot===me)log[x.date]={m:x.m,s:x.s,f:x.f||0,...(x.o&&{o:x.o})}});
-  const job=queue.then(()=>db.doc('votes/'+me).set({days,log,go,marks,notes}));queue=job.catch(()=>{});await job;
+  const job=queue.then(()=>db.doc('votes/'+me).set({days,log,go,marks,notes,msgs:ms}));queue=job.catch(()=>{});await job;
 }
 function record(){
   if(sel>today||!people[me]||!canWrite||(db&&!votesReady))return;
@@ -634,10 +633,18 @@ $('workout').onclick=e=>{
 };
 
 // tiempos: mis pruebas y notas de los entrenos
-const cleanMarks=a=>Array.isArray(a)?a.filter(x=>x&&typeof x.id==='string'&&(x.e==='p'||x.e==='a')&&Number.isFinite(+x.m)&&+x.m>0).map(x=>({id:x.id,e:x.e,m:+x.m,b:+x.b>0?+x.b:0,g:+x.g>0?+x.g:0})).slice(0,40):[];
+const cleanMarks=a=>Array.isArray(a)?a.filter(x=>x&&typeof x.id==='string'&&(x.e==='p'||x.e==='a')&&Number.isFinite(+x.m)&&+x.m>0).map(x=>({id:x.id,e:x.e,m:+x.m,b:+x.b>0?+x.b:0,g:+x.g>0?+x.g:0,c:/^\d{4}-\d{2}-\d{2}$/.test(x.c)?x.c:''})).slice(0,40):[];
 const cleanNotes=o=>{const r={};if(o&&typeof o==='object'&&!Array.isArray(o))Object.keys(o).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&Array.isArray(o[k])).sort().slice(-120).forEach(k=>{const l=o[k].filter(x=>x&&typeof x.k==='string'&&typeof x.l==='string'&&Number.isFinite(+x.t)&&+x.t>0).map(x=>({k:x.k.slice(0,40),l:x.l.slice(0,120),t:+x.t})).slice(0,60);if(l.length)r[k]=l});return r};
 const fmtT=sec=>{const c=Math.round(sec*100),h=Math.floor(c/360000),m=Math.floor(c%360000/6000),s=Math.floor(c%6000/100),k=c%100,p=n=>String(n).padStart(2,'0');return (h?h+':'+p(m)+':'+p(s):m?m+':'+p(s):s)+(k?','+p(k).replace(/0$/,''):'')};
 const readT=t=>{const x=String(t).trim().replace(',','.');let m=/^(\d{1,2})[.:]([0-5]\d):([0-5]\d)(?:\.(\d{1,2}))?$/.exec(x),r;if(m)r=+m[1]*3600+ +m[2]*60+ +m[3]+(m[4]?+('0.'+m[4]):0);else if((m=/^(\d{1,3}):([0-5]\d)(?:\.(\d{1,2}))?$/.exec(x)))r=+m[1]*60+ +m[2]+(m[3]?+('0.'+m[3]):0);else{m=/^(\d{1,2})(?:\.(\d{1,2}))?$/.exec(x);if(!m||+m[1]>59)return null;r=+m[1]+(m[2]?+('0.'+m[2]):0)}return r>=5?r:null};
+const mk=sec=>{const c=Math.round(sec),p=n=>String(n).padStart(2,'0');return p(Math.floor(c/3600))+'.'+p(Math.floor(c%3600/60))+':'+p(c%60)};
+const tv=v=>/[1-9]/.test(v)?v.trim():'';
+const pt=i=>tv(i.value)?i.select():i.setSelectionRange(8,8);
+const rd=(v,o)=>o&&v===mk(o)?o:readT(v);
+document.addEventListener('input',e=>{const i=e.target;if(!i.classList||!i.classList.contains('tm'))return;const d=i.value.replace(/\D/g,'').slice(-6).padStart(6,'0');i.value=d.slice(0,2)+'.'+d.slice(2,4)+':'+d.slice(4);i.setSelectionRange(8,8)},true);
+document.addEventListener('focusin',e=>{const i=e.target;if(i.classList&&i.classList.contains('tm')){if(!i.value){i.value='00.00:00';i.dispatchEvent(new Event('input',{bubbles:true}))}pt(i);setTimeout(()=>pt(i))}});
+document.addEventListener('click',e=>{const i=e.target;if(i.classList&&i.classList.contains('tm'))pt(i)});
+document.addEventListener('focusout',e=>{const i=e.target;if(i.classList&&i.classList.contains('tm')&&!tv(i.value)){i.value='';i.dispatchEvent(new Event('input',{bubbles:true}))}});
 const gap=d=>fmtT(d)+(d<60?' s':d<3600?' min':'');
 function metaTab(v){$('metaGen').hidden=v!=='gen';$('metaTimes').hidden=v!=='times';document.querySelectorAll('#metaTabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===v))}
 $('metaTabs').onclick=e=>{const b=e.target.closest('button');if(b)metaTab(b.dataset.tab)};
@@ -646,14 +653,14 @@ function drawMarks(){
   if(!marks.length){$('marks').innerHTML='<p class="muted">Agrega tus pruebas: tu mejor tiempo en competencia y, si quieres, tu meta.</p>';return}
   const list=[...marks].sort((a,b)=>(a.e===b.e?0:a.e==='p'?-1:1)||a.m-b.m);
   $('marks').innerHTML='<div class="block">'+list.map(x=>{
-    const both=x.b&&x.g,left=x.b-x.g,pct=both?Math.min(100,Math.round(x.g/x.b*100)):0,name=num(x.m)+' m '+(x.e==='p'?'piscina':'aguas abiertas');
-    return `<div class="mate"><div><p><strong>${num(x.m)} m</strong> <span class="muted">${x.e==='p'?'piscina':'aguas abiertas'}</span></p><p>${x.b?'Mejor '+fmtT(x.b):'Sin mejor tiempo'}${x.g?' → meta '+fmtT(x.g):''}</p>${both?`<div class="bar" role="progressbar" aria-label="Avance hacia la meta en ${name}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><span style="width:${pct}%"></span></div><p class="muted">${left>0?'Te faltan '+gap(left):'Meta lograda'}</p>`:''}</div><button class="icon" data-edit="${esc(x.id)}" aria-label="Editar ${name}">${ic('edit')}</button></div>`}).join('')+'</div>';
+    const both=x.b&&x.g,left=x.b-x.g,pct=both?(x.c?100:Math.min(100,Math.round(x.g/x.b*100))):0,name=num(x.m)+' m '+(x.e==='p'?'piscina':'aguas abiertas');
+    return `<div class="mark"><div class="mate"><div><p><strong>${num(x.m)} m</strong> <span class="muted">${x.e==='p'?'piscina':'aguas abiertas'}</span></p><p>${x.b?'Mejor '+fmtT(x.b):'Sin mejor tiempo'}${x.g?' → meta '+fmtT(x.g):''}</p></div><div class="row" style="flex-wrap:nowrap;gap:0">${x.g?`<button class="icon" data-met="${esc(x.id)}" aria-pressed="${!!x.c}" aria-label="${x.c?'Quitar meta cumplida':'Marcar meta cumplida'} en ${name}">${ic('check_circle')}</button>`:''}<button class="icon" data-edit="${esc(x.id)}" aria-label="Editar ${name}">${ic('edit')}</button></div></div>${both?`<div class="bar" role="progressbar" aria-label="Avance hacia la meta en ${name}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><span style="width:${pct}%"></span></div>`:''}${x.c?`<p class="met">Meta cumplida · ${esc(nice(x.c,{weekday:'short',day:'numeric',month:'short'}))}</p>`:both?`<p class="muted">${left>0?'Te faltan '+gap(left):'Meta lograda'}</p>`:''}</div>`}).join('')+'</div>';
 }
 const DIST=[50,100,200,400,800,1500];
 let mEnv='p',mDist=100,mId=null;
 const markSheet=()=>keep(drawMarkSheet);
 function markIn(){
-  const m=mDist||+$('mOther').value,b=$('mBest').value.trim(),g=$('mGoal').value.trim(),tb=b?readT(b):0,tg=g?readT(g):0;
+  const m=mDist||+$('mOther').value,b=tv($('mBest').value),g=tv($('mGoal').value),oo=mId&&marks.find(y=>y.id===mId)||{},tb=b?rd(b,oo.b):0,tg=g?rd(g,oo.g):0;
   return {m,tb,tg,bad:(b&&tb===null)||(g&&tg===null),ok:Number.isInteger(m)&&m>=25&&m<=30000&&tb!==null&&tg!==null&&(tb||tg)};
 }
 function drawMarkSheet(){
@@ -661,11 +668,11 @@ function drawMarkSheet(){
   $('mDist').innerHTML=[...DIST,0].map(v=>`<button data-v="${v}" aria-pressed="${mDist===v}">${v?num(v)+' m':'Otra'}</button>`).join('');
   $('mOtherL').hidden=mDist!==0;checkMark();
 }
-function checkMark(){const v=markIn();$('mErr').textContent=v.bad?'Escribe el tiempo así: 58,4, 1:45,3 o 1:15:30':'Formatos: 58,4 · 1:45,3 · 1:15:30 (horas:minutos:segundos)';$('mSave').disabled=!v.ok}
+function checkMark(){const v=markIn();$('mErr').textContent=v.bad?'Minutos y segundos van de 00 a 59':'Formato hh.mm:ss';$('mSave').disabled=!v.ok}
 function openMark(x){
   if(db&&!votesReady){toast('Todavía cargando');return}
   mId=x?x.id:null;mEnv=x?x.e:'p';mDist=x?(DIST.includes(x.m)?x.m:0):100;
-  $('mOther').value=x&&!DIST.includes(x.m)?x.m:'';$('mBest').value=x&&x.b?fmtT(x.b):'';$('mGoal').value=x&&x.g?fmtT(x.g):'';
+  $('mOther').value=x&&!DIST.includes(x.m)?x.m:'';$('mBest').value=x&&x.b?mk(x.b):'';$('mGoal').value=x&&x.g?mk(x.g):'';
   $('markTitle').textContent=x?'Editar prueba':'Agregar prueba';$('mDel').hidden=!x;drawMarkSheet();$('markSheet').showModal();
 }
 function saveMarks(was){save().catch(()=>{marks=was;renderMarks();toast('No se guardó')})}
@@ -678,43 +685,53 @@ $('markSheet').oninput=checkMark;
 $('mSave').onclick=()=>{
   const v=markIn();if(!v.ok)return;
   const was=marks,same=marks.find(x=>x.e===mEnv&&x.m===v.m),id=mId||(same&&same.id)||'p'+Date.now().toString(36);
-  const keepOld=!mId&&same,row={id,e:mEnv,m:v.m,b:Math.round((v.tb||(keepOld?same.b:0))*100)/100,g:Math.round((v.tg||(keepOld?same.g:0))*100)/100};
+  const keepOld=!mId&&same,old=marks.find(x=>x.id===id)||same,row={id,e:mEnv,m:v.m,b:Math.round((v.tb||(keepOld?same.b:0))*100)/100,g:Math.round((v.tg||(keepOld?same.g:0))*100)/100};row.c=row.g&&old?old.c||'':'';
   marks=[...marks.filter(x=>x.id!==id&&!(x.e===mEnv&&x.m===v.m)),row].slice(0,40);
   $('markSheet').close();renderMarks();saveMarks(was);
 };
 $('mDel').onclick=()=>{const was=marks;marks=marks.filter(x=>x.id!==mId);$('markSheet').close();renderMarks();saveMarks(was)};
-$('marks').onclick=e=>{const b=e.target.closest('[data-edit]');if(b)openMark(marks.find(x=>x.id===b.dataset.edit))};
+$('marks').onclick=e=>{
+  const m=e.target.closest('[data-met]');
+  if(m){
+    if(db&&!votesReady){toast('Todavía cargando');return}
+    const id=m.dataset.met,was=marks,on=!(marks.find(y=>y.id===id)||{}).c;
+    marks=marks.map(y=>y.id===id?{...y,c:on?today:''}:y);renderMarks();saveMarks(was);
+    if(on){const b=document.querySelector(`[data-met="${id}"]`);if(b){const r=b.getBoundingClientRect();play(b,'pop');splash(r.left+r.width/2,r.top+r.height/2)}}
+    return;
+  }
+  const b=e.target.closest('[data-edit]');if(b)openMark(marks.find(x=>x.id===b.dataset.edit));
+};
 
 // anotar tiempos de un entreno
 const noteLabel=l=>lt(l)+' '+l.text;
 function noteFields(){return [...$('noteList').querySelectorAll('input')]}
 function checkNote(){
-  const f=noteFields(),bad=f.some(i=>i.value.trim()&&readT(i.value)===null);
-  const was=(notes[sel]||[]),now=f.map(i=>i.value.trim()?readT(i.value):0).filter(Boolean);
-  const changed=f.some(i=>{const o=was.find(x=>x.k===i.dataset.k&&x.l===i.dataset.l);return (o?fmtT(o.t):'')!==(i.value.trim()&&readT(i.value)!==null?fmtT(readT(i.value)):i.value.trim())});
-  $('noteErr').textContent=bad?'Escribe el tiempo así: 58,4, 1:40 o 1:15:30':'';$('noteSave').disabled=bad||!changed;
-  void now;
+  const f=noteFields(),bad=f.some(i=>tv(i.value)&&readT(i.value)===null),was=notes[sel]||[],tx=$('noteText'),oldT=(msgs[sel+'_'+me]||{}).t||'';
+  const changed=f.some(i=>{const o=was.find(x=>x.k===i.dataset.k&&x.l===i.dataset.l);return (o?mk(o.t):'')!==tv(i.value)})||(!!tx&&tx.value.trim()!==oldT);
+  if(tx)$('noteCount').textContent=tx.value.length+'/140';
+  $('noteErr').textContent=bad?'Minutos y segundos van de 00 a 59':'';$('noteSave').disabled=bad||!changed;
 }
 $('note').onclick=()=>{
   if(db&&!votesReady){toast('Todavía cargando');return}
   const saved=notes[sel]||[];
-  $('noteList').innerHTML=W.map((s,a)=>{const n=saved.filter(x=>x.k===s.name).length;return `<div class="stack"><button data-sec="${a}" aria-expanded="false">${ic('add')}${esc(s.name)}<span class="muted">${n?n+(n===1?' tiempo':' tiempos'):''}</span></button><div class="stack" hidden>${s.lines.map(l=>{const o=saved.find(x=>x.k===s.name&&x.l===noteLabel(l));return `<label>${esc(noteLabel(l))}<input autocomplete="off" placeholder="1:40" data-k="${esc(s.name)}" data-l="${esc(noteLabel(l))}" value="${o?fmtT(o.t):''}"></label>`}).join('')}</div></div>`}).join('');
+  $('noteList').innerHTML=W.map((s,a)=>{const n=saved.filter(x=>x.k===s.name).length;return `<div class="stack"><button data-sec="${a}" aria-expanded="false">${ic('add')}${esc(s.name)}<span class="muted">${n?n+(n===1?' tiempo':' tiempos'):''}</span></button><div class="stack" hidden>${s.lines.map(l=>{const o=saved.find(x=>x.k===s.name&&x.l===noteLabel(l));return `<label>${esc(noteLabel(l))}<input class="tm" inputmode="numeric" autocomplete="off" placeholder="hh.mm:ss" data-k="${esc(s.name)}" data-l="${esc(noteLabel(l))}" value="${o?mk(o.t):''}"></label>`}).join('')}</div></div>`}).join('')+`<div class="stack"><button data-sec="n" aria-expanded="false">${ic('add')}Notas<span class="muted">${(msgs[sel+'_'+me]||{}).t?'escrita':''}</span></button><div class="stack" hidden><label>Nota del día<textarea id="noteText" rows="3" maxlength="140" placeholder="Cómo te fue. La ven las demás en el calendario.">${esc((msgs[sel+'_'+me]||{}).t||'')}</textarea></label><p class="muted" id="noteCount"></p></div></div>`;
   checkNote();$('noteSheet').showModal();
 };
 $('noteList').onclick=e=>{
   const b=e.target.closest('[data-sec]');if(!b)return;
   const open=b.getAttribute('aria-expanded')!=='true',body=b.nextElementSibling;
   b.setAttribute('aria-expanded',open);body.hidden=!open;b.querySelector('svg').outerHTML=ic(open?'remove':'add');
-  if(open)body.querySelector('input').focus();
+  if(open)body.querySelector('input,textarea').focus();
 };
 $('noteList').oninput=checkNote;
 $('noteClose').onclick=()=>$('noteSheet').close();
 $('noteSheet').onclick=e=>{if(e.target!==$('noteSheet'))return;const r=$('noteSheet').getBoundingClientRect();if(e.clientY<r.top)$('noteSheet').close()};
 $('noteSave').onclick=()=>{
-  const was=notes,list=noteFields().filter(i=>i.value.trim()&&readT(i.value)!==null).map(i=>({k:i.dataset.k,l:i.dataset.l,t:Math.round(readT(i.value)*100)/100}));
+  const was=notes,wasM=msgs,tx=$('noteText'),txt=tx?tx.value.trim().slice(0,140):'',list=noteFields().filter(i=>tv(i.value)&&readT(i.value)!==null).map(i=>({k:i.dataset.k,l:i.dataset.l,t:Math.round(rd(i.value,((notes[sel]||[]).find(x=>x.k===i.dataset.k&&x.l===i.dataset.l)||{}).t)*100)/100}));
   notes={...notes};list.length?notes[sel]=list:delete notes[sel];
-  $('noteSheet').close();renderWorkout();
-  save().catch(()=>{notes=was;renderWorkout();toast('No se guardó')});
+  if(tx){msgs={...msgs};txt?msgs[sel+'_'+me]={date:sel,slot:me,t:txt}:delete msgs[sel+'_'+me]}
+  $('noteSheet').close();renderWorkout();renderCal();
+  save().catch(()=>{notes=was;msgs=wasM;renderWorkout();renderCal();toast('No se guardó')});
 };
 
 // instalar como app
@@ -733,8 +750,7 @@ $('ihClose').onclick=$('ihOk').onclick=()=>$('installHelp').close();
 if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
 
 // meta y perfil
-let draftPhoto=null,dirty=false,draftDays=[2,4,6];
-const dayChips=()=>keep(()=>{$('myDays').innerHTML=DAYS.map((d,i)=>`<button data-day="${i+1}" aria-pressed="${draftDays.includes(i+1)}">${d}</button>`).join('')});
+let draftPhoto=null,dirty=false;
 function renderGoal(){
   const total=D(RACE)-D(START),left=Math.round((D(RACE)-D(today))/864e5),pct=Math.round(Math.min(1,Math.max(0,(D(today)-D(START))/total))*100);
   $('count').textContent=left>1?'Faltan '+left+' días':left===1?'Es mañana':left===0?'Es hoy':'Cruce cumplido';
@@ -749,17 +765,13 @@ function renderGoal(){
   $('goals').innerHTML=team().map(id=>`<div class="row" style="flex-wrap:nowrap">${avatar(id)}<div style="min-width:0;overflow-wrap:anywhere"><p>${esc(who(id).name)}</p><p class="muted">${esc(who(id).goal||'Aún sin meta')}</p></div></div>`).join('');
 }
 function renderProfile(){
-  if(!dirty){const p=who(me);$('name').value=people[me]?p.name:'';$('goal').value=p.goal||'';$('pace').value=mmss(p.pace);$('photo').innerHTML=avatar(me,true);draftDays=clean(p.days);dayChips()}
+  if(!dirty){const p=who(me);$('name').value=people[me]?p.name:'';$('goal').value=p.goal||'';$('pace').value=mmss(p.pace);$('photo').innerHTML=avatar(me,true)}
   canSave();
   if(!canWrite)$('saved').textContent='Solo puedes mirar. Pide que te inviten como editora.';
 }
 const all=()=>{renderProfile();renderGoal();renderMarks();renderCal();if(custom&&edited)P=who(me).pace;else make();renderWorkout()};
 $('goProfile').onclick=()=>show('perfil');
 $('form').oninput=()=>{dirty=true;canSave();$('saved').textContent='';saveLabel('Guardar')};
-$('myDays').onclick=e=>{
-  const b=e.target.closest('button');if(!b)return;
-  draftDays=toggle(draftDays,+b.dataset.day);dirty=true;canSave();$('saved').textContent='';saveLabel('Guardar');dayChips();
-};
 $('pick').onclick=()=>$('file').click();
 $('file').onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
@@ -777,7 +789,7 @@ function saveLabel(t,busy){const b=$('save');b.textContent=t;b.classList.toggle(
 $('save').onclick=async()=>{
   const old=who(me),p=parse($('pace').value);
   if(!p||p<50||p>240){$('saved').textContent='Escribe el ritmo como 1:45.';return}
-  const doc={slot:me,name:$('name').value.trim(),goal:$('goal').value.trim(),pace:p,photo:draftPhoto||old.photo||'',days:[...draftDays].sort()};
+  const doc={slot:me,name:$('name').value.trim(),goal:$('goal').value.trim(),pace:p,photo:draftPhoto||old.photo||''};
   if(!doc.name){$('saved').textContent='Escribe tu nombre.';return}
   const b=$('save');if(b.getAttribute('aria-busy')==='true')return;
   clearTimeout(saveTimer);$('saved').textContent='';saveLabel('Guardar',true);
@@ -866,7 +878,7 @@ $('splash').onclick=bye;setTimeout(bye,calm?0:2700);
     const uid=chosen()||await askWho();
     timer=setTimeout(local,10000);
     canWrite=true;
-    db=remote();me=uid;people={};votes={};logs={};goes={};marks=[];notes={};
+    db=remote();me=uid;people={};votes={};logs={};goes={};msgs={};marks=[];notes={};
     prefs=stash('vane-prefs');finals=stash('vane-final');done=stash('vane-done');
     const fail=()=>toast('No pude cargar los datos del equipo');
     db.collection('swimmers').onSnapshot(s=>{
@@ -875,10 +887,11 @@ $('splash').onclick=bye;setTimeout(bye,calm?0:2700);
       all();
     },fail);
     db.collection('votes').onSnapshot(s=>{
-      votes={};logs={};goes={};
+      votes={};logs={};goes={};msgs={};
       s.docs.forEach(x=>{
         Object.entries(x.data().days||{}).forEach(([date,v])=>votes[date+'_'+x.id]={date,slot:x.id,v});
         if(x.id===me){marks=cleanMarks(x.data().marks);notes=cleanNotes(x.data().notes)}
+        Object.entries(x.data().msgs||{}).forEach(([date,t])=>{if(/^\d{4}-\d{2}-\d{2}$/.test(date)&&typeof t==='string'&&t.trim())msgs[date+'_'+x.id]={date,slot:x.id,t:t.slice(0,140)}});
         Object.entries(x.data().go||{}).forEach(([date,v])=>goes[date+'_'+x.id]={date,slot:x.id,v:v?1:0});
         Object.entries(x.data().log||{}).forEach(([date,l])=>logs[date+'_'+x.id]={date,slot:x.id,m:+l.m||0,s:+l.s||0,f:l.f?1:0,...(l.o&&{o:l.o})});
       });
