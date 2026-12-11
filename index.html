@@ -213,8 +213,8 @@ section:not([hidden]),#day.in{animation:rise .35s ease-out}
 <fieldset><legend>Dónde</legend><div class="row" id="mEnv"></div></fieldset>
 <fieldset><legend>Distancia</legend><div class="row" id="mDist"></div></fieldset>
 <label id="mOtherL" hidden>Otra distancia en metros<input id="mOther" inputmode="numeric" maxlength="5" autocomplete="off"></label>
-<label>Mi mejor tiempo en competencia (opcional)<input id="mBest" class="tm" inputmode="numeric" placeholder="hh.mm:ss" autocomplete="off"></label>
-<label>Mi meta (opcional)<input id="mGoal" class="tm" inputmode="numeric" placeholder="hh.mm:ss" autocomplete="off"></label>
+<label>Mi mejor tiempo en competencia (opcional)<input id="mBest" class="tm" inputmode="numeric" placeholder="00.00:00" autocomplete="off"></label>
+<label>Mi meta (opcional)<input id="mGoal" class="tm" inputmode="numeric" placeholder="00.00:00" autocomplete="off"></label>
 <p class="muted" id="mErr" role="status"></p>
 <button class="primary" id="mSave" disabled>Guardar</button>
 <button id="mDel" hidden>Borrar prueba</button>
@@ -643,7 +643,7 @@ const pt=i=>tv(i.value)?i.select():i.setSelectionRange(8,8);
 const rd=(v,o)=>o&&v===mk(o)?o:readT(v);
 document.addEventListener('input',e=>{const i=e.target;if(!i.classList||!i.classList.contains('tm'))return;const d=i.value.replace(/\D/g,'').slice(-6).padStart(6,'0');i.value=d.slice(0,2)+'.'+d.slice(2,4)+':'+d.slice(4);i.setSelectionRange(8,8)},true);
 document.addEventListener('focusin',e=>{const i=e.target;if(i.classList&&i.classList.contains('tm')){if(!i.value){i.value='00.00:00';i.dispatchEvent(new Event('input',{bubbles:true}))}pt(i);setTimeout(()=>pt(i))}});
-document.addEventListener('click',e=>{const i=e.target;if(i.classList&&i.classList.contains('tm'))pt(i)});
+document.addEventListener('click',e=>{const i=e.target;if(i.classList&&i.classList.contains('tm')){if(!i.value){i.value='00.00:00';i.dispatchEvent(new Event('input',{bubbles:true}))}pt(i)}});
 document.addEventListener('focusout',e=>{const i=e.target;if(i.classList&&i.classList.contains('tm')&&!tv(i.value)){i.value='';i.dispatchEvent(new Event('input',{bubbles:true}))}});
 const gap=d=>fmtT(d)+(d<60?' s':d<3600?' min':'');
 function metaTab(v){$('metaGen').hidden=v!=='gen';$('metaTimes').hidden=v!=='times';document.querySelectorAll('#metaTabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===v))}
@@ -668,7 +668,7 @@ function drawMarkSheet(){
   $('mDist').innerHTML=[...DIST,0].map(v=>`<button data-v="${v}" aria-pressed="${mDist===v}">${v?num(v)+' m':'Otra'}</button>`).join('');
   $('mOtherL').hidden=mDist!==0;checkMark();
 }
-function checkMark(){const v=markIn();$('mErr').textContent=v.bad?'Minutos y segundos van de 00 a 59':'Formato hh.mm:ss';$('mSave').disabled=!v.ok}
+function checkMark(){const v=markIn();$('mErr').textContent=v.bad?'Minutos y segundos van de 00 a 59':'Horas.minutos:segundos (hh.mm:ss). Escribe solo números';$('mSave').disabled=!v.ok}
 function openMark(x){
   if(db&&!votesReady){toast('Todavía cargando');return}
   mId=x?x.id:null;mEnv=x?x.e:'p';mDist=x?(DIST.includes(x.m)?x.m:0):100;
@@ -714,7 +714,7 @@ function checkNote(){
 $('note').onclick=()=>{
   if(db&&!votesReady){toast('Todavía cargando');return}
   const saved=notes[sel]||[];
-  $('noteList').innerHTML=W.map((s,a)=>{const n=saved.filter(x=>x.k===s.name).length;return `<div class="stack"><button data-sec="${a}" aria-expanded="false">${ic('add')}${esc(s.name)}<span class="muted">${n?n+(n===1?' tiempo':' tiempos'):''}</span></button><div class="stack" hidden>${s.lines.map(l=>{const o=saved.find(x=>x.k===s.name&&x.l===noteLabel(l));return `<label>${esc(noteLabel(l))}<input class="tm" inputmode="numeric" autocomplete="off" placeholder="hh.mm:ss" data-k="${esc(s.name)}" data-l="${esc(noteLabel(l))}" value="${o?mk(o.t):''}"></label>`}).join('')}</div></div>`}).join('')+`<div class="stack"><button data-sec="n" aria-expanded="false">${ic('add')}Notas<span class="muted">${(msgs[sel+'_'+me]||{}).t?'escrita':''}</span></button><div class="stack" hidden><label>Nota del día<textarea id="noteText" rows="3" maxlength="140" placeholder="Cómo te fue. La ven las demás en el calendario.">${esc((msgs[sel+'_'+me]||{}).t||'')}</textarea></label><p class="muted" id="noteCount"></p></div></div>`;
+  $('noteList').innerHTML=W.map((s,a)=>{const n=saved.filter(x=>x.k===s.name).length;return `<div class="stack"><button data-sec="${a}" aria-expanded="false">${ic('add')}${esc(s.name)}<span class="muted">${n?n+(n===1?' tiempo':' tiempos'):''}</span></button><div class="stack" hidden>${s.lines.map(l=>{const o=saved.find(x=>x.k===s.name&&x.l===noteLabel(l));return `<label>${esc(noteLabel(l))}<input class="tm" inputmode="numeric" autocomplete="off" placeholder="00.00:00" data-k="${esc(s.name)}" data-l="${esc(noteLabel(l))}" value="${o?mk(o.t):''}"></label>`}).join('')}</div></div>`}).join('')+`<div class="stack"><button data-sec="n" aria-expanded="false">${ic('add')}Notas<span class="muted">${(msgs[sel+'_'+me]||{}).t?'escrita':''}</span></button><div class="stack" hidden><label>Nota del día<textarea id="noteText" rows="3" maxlength="140" placeholder="Cómo te fue. La ven las demás en el calendario.">${esc((msgs[sel+'_'+me]||{}).t||'')}</textarea></label><p class="muted" id="noteCount"></p></div></div>`;
   checkNote();$('noteSheet').showModal();
 };
 $('noteList').onclick=e=>{
