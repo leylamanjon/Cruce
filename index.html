@@ -49,8 +49,13 @@ input[type="range"]{padding:0;border:0;background:transparent;accent-color:var(-
 .av.big{width:6rem;height:6rem;font-size:var(--t3)}
 .photo{position:relative;align-self:center}
 .photo button{position:absolute;right:calc(-1 * var(--s1));bottom:calc(-1 * var(--s1));border-radius:50%;width:var(--tap);height:var(--tap);padding:0;border:var(--s1) solid var(--bg)}
-#focus button,#styles button,#gear button,#tDist button,#tWhen button{border-radius:1.5rem;min-height:2.5rem}
+#focus button,#styles button,#gear button,#mEnv button,#mDist button{border-radius:1.5rem;min-height:2.5rem}
 #mode{gap:0;flex-wrap:nowrap}#mode button{flex:1}
+#metaGen,#metaTimes{gap:var(--s4)}
+#metaTabs{gap:0;flex-wrap:nowrap}#metaTabs button{flex:1}
+.mate .bar{margin:var(--s2) 0}
+#note{flex:none}#dock.compact #note span{display:none}#dock.compact #note{width:var(--tap);padding:0}
+#noteList>div>button{width:100%;justify-content:flex-start}#noteList>div>button .muted{margin-left:auto}
 ol{margin:0;padding-left:var(--s4);display:flex;flex-direction:column;gap:var(--s2)}
 .mate{display:flex;align-items:center;gap:var(--s2)}.mate>div{flex:1;min-width:0;overflow-wrap:anywhere}.mate>.ms{color:var(--link)}
 .people{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s2)}
@@ -157,6 +162,8 @@ section:not([hidden]),#day.in{animation:rise .35s ease-out}
 
 <section id="meta" hidden>
 <h1>Cruce de islas</h1>
+<div class="row" id="metaTabs" role="group" aria-label="Secciones de meta"><button data-tab="gen" aria-pressed="true">General</button><button data-tab="times" aria-pressed="false">Mis tiempos</button></div>
+<div class="stack" id="metaGen">
 <div class="block"><h2 id="count"></h2><div class="lake"><svg class="ms" viewBox="0 0 32 32" aria-hidden="true"><path d="M15 2H17V7H15z"/><path d="M21.668 6.854H26.625999999999998V8.854H21.668z" transform="rotate(-45 24.147 7.853)"/><path d="M25 15H30V17H25z"/><path d="M23.147 21.668H25.147V26.625999999999998H23.147z" transform="rotate(-45 24.147 24.146)"/><path d="M15 25H17V30H15z"/><path d="M5.375 23.147H10.333V25.147H5.375z" transform="rotate(-45 7.853 24.146)"/><path d="M2 15H7V17H2z"/><path d="M6.854 5.375H8.854V10.333H6.854z" transform="rotate(-45 7.854 7.853)"/><path d="M16,12a4,4,0,1,1-4,4,4.0045,4.0045,0,0,1,4-4m0-2a6,6,0,1,0,6,6,6,6,0,0,0-6-6Z"/></svg><div class="bar" id="bar" role="progressbar" aria-label="Camino hacia el cruce" aria-valuemin="0" aria-valuemax="100"><span></span></div><svg class="ms" viewBox="0 0 32 32" aria-hidden="true"><path d="M13.5025,5.4136A15.0755,15.0755,0,0,0,25.096,23.6082a11.1134,11.1134,0,0,1-7.9749,3.3893c-.1385,0-.2782.0051-.4178,0A11.0944,11.0944,0,0,1,13.5025,5.4136M14.98,3a1.0024,1.0024,0,0,0-.1746.0156A13.0959,13.0959,0,0,0,16.63,28.9973c.1641.006.3282,0,.4909,0a13.0724,13.0724,0,0,0,10.702-5.5556,1.0094,1.0094,0,0,0-.7833-1.5644A13.08,13.08,0,0,1,15.8892,4.38,1.0149,1.0149,0,0,0,14.98,3Z"/></svg></div><p class="muted" id="when"></p></div>
 <div class="block">
 <div class="head"><p>Distancia</p><strong>7.500 m</strong></div>
@@ -167,7 +174,11 @@ section:not([hidden]),#day.in{animation:rise .35s ease-out}
 </div>
 <div class="block"><h2 id="relay"></h2><div class="people" id="split"></div><p class="muted" id="missing"></p></div>
 <div class="stack"><h2>Metas del equipo</h2><div class="stack" id="goals"></div></div>
-<div class="stack"><div class="head"><h2>Mis tiempos</h2><button id="addTime"><svg class="ms" viewBox="0 0 32 32" aria-hidden="true"><path d="M17 15 17 8 15 8 15 15 8 15 8 17 15 17 15 24 17 24 17 17 24 17 24 15z"/></svg>Anotar</button></div><div class="stack" id="times"></div></div>
+</div>
+<div class="stack" id="metaTimes" hidden>
+<div class="head"><h2>Mis pruebas</h2><button id="addMark"><svg class="ms" viewBox="0 0 32 32" aria-hidden="true"><path d="M17 15 17 8 15 8 15 15 8 15 8 17 15 17 15 24 17 24 17 17 24 17 24 15z"/></svg>Agregar</button></div>
+<div class="stack" id="marks"></div>
+</div>
 </section>
 
 <section id="perfil" hidden>
@@ -184,7 +195,7 @@ section:not([hidden]),#day.in{animation:rise .35s ease-out}
 <button id="exit">Salir</button>
 </div>
 </section>
-<div id="dock" hidden><div><button id="finish" aria-pressed="false" aria-label="Entrenamiento completado" data-label="Entrenamiento completado">Entrenamiento completado</button><div id="thumbs" role="group" aria-label="¿Te gustó el entreno?"></div></div></div>
+<div id="dock" hidden><div><button id="note" aria-label="Anotar tiempos"><svg class="ms" viewBox="0 0 32 32" aria-hidden="true"><path d="M15 11H17V20H15z"/><path d="M13 2H19V4H13z"/><path d="M28,9,26.58,7.59,24.33,9.84a10.94,10.94,0,1,0,1.18,1.65ZM16,26a9,9,0,1,1,9-9A9,9,0,0,1,16,26Z"/></svg><span>Anotar tiempos</span></button><button id="finish" aria-pressed="false" aria-label="Entrenamiento completado" data-label="Entrenamiento completado">Entrenamiento completado</button><div id="thumbs" role="group" aria-label="¿Te gustó el entreno?"></div></div></div>
 </main>
 
 <dialog id="sheet" aria-labelledby="sheetTitle">
@@ -197,15 +208,24 @@ section:not([hidden]),#day.in{animation:rise .35s ease-out}
 <button class="primary" id="apply">Aplicar</button>
 </dialog>
 
-<dialog id="timeSheet" aria-labelledby="timeTitle">
-<div class="head"><h2 id="timeTitle">Anotar tiempo</h2><button class="icon" id="timeClose" aria-label="Cerrar"><svg class="ms" viewBox="0 0 32 32" aria-hidden="true"><path d="M17.4141 16 24 9.4141 22.5859 8 16 14.5859 9.4143 8 8 9.4141 14.5859 16 8 22.5859 9.4143 24 16 17.4141 22.5859 24 24 22.5859 17.4141 16z"/></svg></button></div>
-<fieldset><legend>Distancia</legend><div class="row" id="tDist"></div></fieldset>
-<label id="tOtherL" hidden>Otra distancia en metros<input id="tOther" inputmode="numeric" maxlength="5" autocomplete="off"></label>
-<label>Tiempo<input id="tTime" inputmode="decimal" placeholder="1:45,3" autocomplete="off"></label>
-<fieldset><legend>Cuándo</legend><div class="row" id="tWhen"></div></fieldset>
-<label>Nota<input id="tNote" maxlength="80" placeholder="Ej. con aletas" autocomplete="off"></label>
-<p class="muted" id="tErr" role="status"></p>
-<button class="primary" id="tSave" disabled>Guardar</button>
+<dialog id="markSheet" aria-labelledby="markTitle">
+<div class="head"><h2 id="markTitle">Prueba</h2><button class="icon" id="markClose" aria-label="Cerrar"><svg class="ms" viewBox="0 0 32 32" aria-hidden="true"><path d="M17.4141 16 24 9.4141 22.5859 8 16 14.5859 9.4143 8 8 9.4141 14.5859 16 8 22.5859 9.4143 24 16 17.4141 22.5859 24 24 22.5859 17.4141 16z"/></svg></button></div>
+<fieldset><legend>Dónde</legend><div class="row" id="mEnv"></div></fieldset>
+<fieldset><legend>Distancia</legend><div class="row" id="mDist"></div></fieldset>
+<label id="mOtherL" hidden>Otra distancia en metros<input id="mOther" inputmode="numeric" maxlength="5" autocomplete="off"></label>
+<label>Mi mejor tiempo en competencia (opcional)<input id="mBest" inputmode="decimal" placeholder="1:45,3" autocomplete="off"></label>
+<label>Mi meta (opcional)<input id="mGoal" inputmode="decimal" placeholder="1:40" autocomplete="off"></label>
+<p class="muted" id="mErr" role="status"></p>
+<button class="primary" id="mSave" disabled>Guardar</button>
+<button id="mDel" hidden>Borrar prueba</button>
+</dialog>
+
+<dialog id="noteSheet" aria-labelledby="noteTitle">
+<div class="head"><h2 id="noteTitle">Anotar tiempos</h2><button class="icon" id="noteClose" aria-label="Cerrar"><svg class="ms" viewBox="0 0 32 32" aria-hidden="true"><path d="M17.4141 16 24 9.4141 22.5859 8 16 14.5859 9.4143 8 8 9.4141 14.5859 16 8 22.5859 9.4143 24 16 17.4141 22.5859 24 24 22.5859 17.4141 16z"/></svg></button></div>
+<p class="muted">Escribe el tiempo de una repetición, o el promedio.</p>
+<div class="stack" id="noteList"></div>
+<p class="muted" id="noteErr" role="status"></p>
+<button class="primary" id="noteSave" disabled>Guardar</button>
 </dialog>
 
 <dialog id="installHelp" aria-labelledby="ihTitle">
@@ -228,6 +248,8 @@ section:not([hidden]),#day.in{animation:rise .35s ease-out}
 </nav>
 <script>
 const ICONS={'add': '<path d="M17 15 17 8 15 8 15 15 8 15 8 17 15 17 15 24 17 24 17 17 24 17 24 15z"/>', 'calendar_month': '<path d="M26,4h-4V2h-2v2h-8V2h-2v2H6C4.9,4,4,4.9,4,6v20c0,1.1,0.9,2,2,2h20c1.1,0,2-0.9,2-2V6C28,4.9,27.1,4,26,4z M26,26H6V12h20 V26z M26,10H6V6h4v2h2V6h8v2h2V6h4V10z"/>', 'casino': '<path d="M22.59,19.41,26.17,23H19.55l-4.37-7,4.37-7h6.62l-3.58,3.59L24,14l6-6L24,2,22.59,3.41,26.17,7H19.55a2,2,0,0,0-1.69.94L14,14.11,10.14,7.94A2,2,0,0,0,8.45,7H2V9H8.45l4.37,7L8.45,23H2v2H8.45a2,2,0,0,0,1.69-.94L14,17.89l3.86,6.17a2,2,0,0,0,1.69.94h6.62l-3.58,3.59L24,30l6-6-6-6Z"/>', 'check_circle': '<path d="M14 21.414 9 16.413 10.413 15 14 18.586 21.585 11 23 12.415 14 21.414z"/><path d="M16,2A14,14,0,1,0,30,16,14,14,0,0,0,16,2Zm0,26A12,12,0,1,1,28,16,12,12,0,0,1,16,28Z"/>', 'chevron_left': '<path d="M10 16 20 6 21.4 7.4 12.8 16 21.4 24.6 20 26z"/>', 'chevron_right': '<path d="M22 16 12 26 10.6 24.6 19.2 16 10.6 7.4 12 6z"/>', 'close': '<path d="M17.4141 16 24 9.4141 22.5859 8 16 14.5859 9.4143 8 8 9.4141 14.5859 16 8 22.5859 9.4143 24 16 17.4141 22.5859 24 24 22.5859 17.4141 16z"/>', 'dark_mode': '<path d="M13.5025,5.4136A15.0755,15.0755,0,0,0,25.096,23.6082a11.1134,11.1134,0,0,1-7.9749,3.3893c-.1385,0-.2782.0051-.4178,0A11.0944,11.0944,0,0,1,13.5025,5.4136M14.98,3a1.0024,1.0024,0,0,0-.1746.0156A13.0959,13.0959,0,0,0,16.63,28.9973c.1641.006.3282,0,.4909,0a13.0724,13.0724,0,0,0,10.702-5.5556,1.0094,1.0094,0,0,0-.7833-1.5644A13.08,13.08,0,0,1,15.8892,4.38,1.0149,1.0149,0,0,0,14.98,3Z"/>', 'flag': '<path d="M6,30H4V2H28l-5.8,9L28,20H6ZM6,18H24.33L19.8,11l4.53-7H6Z"/>', 'light_mode': '<path d="M15 2H17V7H15z"/><path d="M21.668 6.854H26.625999999999998V8.854H21.668z" transform="rotate(-45 24.147 7.853)"/><path d="M25 15H30V17H25z"/><path d="M23.147 21.668H25.147V26.625999999999998H23.147z" transform="rotate(-45 24.147 24.146)"/><path d="M15 25H17V30H15z"/><path d="M5.375 23.147H10.333V25.147H5.375z" transform="rotate(-45 7.853 24.146)"/><path d="M2 15H7V17H2z"/><path d="M6.854 5.375H8.854V10.333H6.854z" transform="rotate(-45 7.854 7.853)"/><path d="M16,12a4,4,0,1,1-4,4,4.0045,4.0045,0,0,1,4-4m0-2a6,6,0,1,0,6,6,6,6,0,0,0-6-6Z"/>', 'person': '<path d="M16,4a5,5,0,1,1-5,5,5,5,0,0,1,5-5m0-2a7,7,0,1,0,7,7A7,7,0,0,0,16,2Z"/><path d="M26,30H24V25a5,5,0,0,0-5-5H13a5,5,0,0,0-5,5v5H6V25a7,7,0,0,1,7-7h6a7,7,0,0,1,7,7Z"/>', 'photo_camera': '<path d="M29,26H3a1,1,0,0,1-1-1V8A1,1,0,0,1,3,7H9.46l1.71-2.55A1,1,0,0,1,12,4h8a1,1,0,0,1,.83.45L22.54,7H29a1,1,0,0,1,1,1V25A1,1,0,0,1,29,26ZM4,24H28V9H22a1,1,0,0,1-.83-.45L19.46,6H12.54L10.83,8.55A1,1,0,0,1,10,9H4Z"/><path d="M16,22a6,6,0,1,1,6-6A6,6,0,0,1,16,22Zm0-10a4,4,0,1,0,4,4A4,4,0,0,0,16,12Z"/>', 'pool': '<path d="M30,26H28a4.9316,4.9316,0,0,1-4-1.9873,5.0192,5.0192,0,0,1-8,0,5.0192,5.0192,0,0,1-8,0A4.9316,4.9316,0,0,1,4,26H2V24H4a3.44,3.44,0,0,0,3.0532-2.3215A.9712.9712,0,0,1,8,21a1.0069,1.0069,0,0,1,.9487.6838A3.4381,3.4381,0,0,0,12,24a3.44,3.44,0,0,0,3.0532-2.3215A.99.99,0,0,1,16,21a1.0069,1.0069,0,0,1,.9487.6838A3.4381,3.4381,0,0,0,20,24a3.44,3.44,0,0,0,3.0532-2.3215,1,1,0,0,1,1.8955.0053A3.4381,3.4381,0,0,0,28,24h2Z"/><path d="M23,17.5859l-8.707-8.707A2.9791,2.9791,0,0,0,12.1714,8H4v2h8.1714a.9933.9933,0,0,1,.7075.293L15.5859,13,10,18.5859,11.4141,20,17,14.4141,21.5859,19Z"/><path d="M20,10a4,4,0,1,1,4,4A4.0042,4.0042,0,0,1,20,10Zm2,0a2,2,0,1,0,2-2A2.0023,2.0023,0,0,0,22,10Z"/>', 'refresh': '<path d="M12,10H6.78A11,11,0,0,1,27,16h2A13,13,0,0,0,6,7.68V4H4v8h8Z"/><path d="M20,22h5.22A11,11,0,0,1,5,16H3a13,13,0,0,0,23,8.32V28h2V20H20Z"/>', 'remove': '<path d="M8 15H24V17H8z"/>', 'thumb_down': '<path d="M30,16V9a7.0078,7.0078,0,0,0-7-7H2V16H8.4648l3.5774,5.3662.8453,5.9165A2.0094,2.0094,0,0,0,14.8672,29H17a3.0033,3.0033,0,0,0,3-3V20h6A4.0045,4.0045,0,0,0,30,16ZM8,14H4V4H8Zm20,2a2.0025,2.0025,0,0,1-2,2H18v8a1.0008,1.0008,0,0,1-1,1H14.8672l-.9094-6.3662L10,14.6973V4H23a5.0057,5.0057,0,0,1,5,5Z"/>', 'thumb_up': '<path d="M26,12H20V6a3.0033,3.0033,0,0,0-3-3H14.8672a2.0094,2.0094,0,0,0-1.98,1.7173l-.8453,5.9165L8.4648,16H2V30H23a7.0078,7.0078,0,0,0,7-7V16A4.0045,4.0045,0,0,0,26,12ZM8,28H4V18H8Zm20-5a5.0057,5.0057,0,0,1-5,5H10V17.3027l3.9578-5.9365L14.8672,5H17a1.0008,1.0008,0,0,1,1,1v8h8a2.0025,2.0025,0,0,1,2,2Z"/>', 'tune': '<path d="M30,8h-4.1c-0.5-2.3-2.5-4-4.9-4s-4.4,1.7-4.9,4H2v2h14.1c0.5,2.3,2.5,4,4.9,4s4.4-1.7,4.9-4H30V8z M21,12c-1.7,0-3-1.3-3-3 s1.3-3,3-3s3,1.3,3,3S22.7,12,21,12z"/><path d="M2,24h4.1c0.5,2.3,2.5,4,4.9,4s4.4-1.7,4.9-4H30v-2H15.9c-0.5-2.3-2.5-4-4.9-4s-4.4,1.7-4.9,4H2V24z M11,20c1.7,0,3,1.3,3,3 s-1.3,3-3,3s-3-1.3-3-3S9.3,20,11,20z"/>', 'install': '<path d="M26,24v4H6V24H4v4H4a2,2,0,0,0,2,2H26a2,2,0,0,0,2-2h0V24Z"/><path d="M26 14 24.59 12.59 17 20.17 17 2 15 2 15 20.17 7.41 12.59 6 14 16 24 26 14z"/>'};
+ICONS.edit='<path d="M2 26H30V28H2z"/><path d="M25.4,9c0.8-0.8,0.8-2,0-2.8c0,0,0,0,0,0l-3.6-3.6c-0.8-0.8-2-0.8-2.8,0c0,0,0,0,0,0l-15,15V24h6.4L25.4,9z M20.4,4L24,7.6 l-3,3L17.4,7L20.4,4z M6,22v-3.6l10-10l3.6,3.6l-10,10H6z"/>';
+ICONS.timer='<path d="M15 11H17V20H15z"/><path d="M13 2H19V4H13z"/><path d="M28,9,26.58,7.59,24.33,9.84a10.94,10.94,0,1,0,1.18,1.65ZM16,26a9,9,0,1,1,9-9A9,9,0,0,1,16,26Z"/>';
 const ic=(k,attr='aria-hidden="true"')=>`<svg class="ms" viewBox="0 0 32 32" ${attr}>${ICONS[k]}</svg>`;
 history.scrollRestoration='manual';
 if(location.hash)history.replaceState(null,'',location.pathname+location.search);
@@ -349,7 +371,7 @@ const clean=a=>Array.isArray(a)?[...new Set(a.filter(n=>n>=1&&n<=7))]:[2,4,6];
 
 const stored=ls.get('vane-people');
 let people=stored&&stored.yo?{yo:stored.yo}:{},votes=ls.get('vane-votes')||{},me='yo';
-let times=ls.get('vane-times')||[],goes=ls.get('vane-go')||{},logs=ls.get('vane-log')||{},db=null,state='loading',canWrite=true,votesReady=false,queue=Promise.resolve();
+let marks=ls.get('vane-marks')||[],notes=ls.get('vane-notes')||{},goes=ls.get('vane-go')||{},logs=ls.get('vane-log')||{},db=null,state='loading',canWrite=true,votesReady=false,queue=Promise.resolve();
 let today=ymd(new Date()),sel=today,view=D(today),custom=null,editable=false,edited=false,draft=null;
 
 const who=id=>({name:id===me?'Tú':'Nadadora',pace:105,goal:'',...(people[id]||{})});
@@ -411,7 +433,7 @@ function make(){
 }
 
 function keep(draw){
-  const a=document.activeElement,k=a&&a.dataset&&['d','v','day','vote','step','swap','check','go','free','att','del'].find(n=>n in a.dataset);
+  const a=document.activeElement,k=a&&a.dataset&&['d','v','day','vote','step','swap','check','go','free','att','del','edit','sec'].find(n=>n in a.dataset);
   const q=k&&a.parentElement.closest('[id]')?`#${a.parentElement.closest('[id]').id} [data-${k}="${a.dataset[k]}"]`:'';
   draw();
   if(q&&!a.isConnected){const el=document.querySelector(q);if(el)el.focus({preventScroll:true})}
@@ -437,6 +459,7 @@ function renderDock(){
   const on=!$('entreno').hidden&&sel<=today,t=$('thumbs');
   $('dock').hidden=!on;document.body.classList.toggle('docked',on);
   const html=on&&($('finish').getAttribute('aria-pressed')==='true'||votes[sel+'_'+me])?thumbs(sel):'';
+  $('dock').classList.toggle('compact',!!html);
   if(t.innerHTML!==html)keep(()=>{const was=t.childElementCount;t.innerHTML=html;if(!was&&html)play(t,'in')});
 }
 // quién va: 'si' a color, 'no' en gris, null si no le toca
@@ -525,7 +548,7 @@ function drawWorkout(){
   $('wTitle').textContent=num(meters(W))+' m';
   $('wSub').textContent=Math.round(secs(W)/60)+' min · '+nice(sel);
   $('workout').innerHTML=W.map((s,a)=>`<div class="block part${done[partKey(s)]?' done':''}"><div class="sec muted"><h2><button role="checkbox" data-check="${a}" aria-checked="${!!done[partKey(s)]}">${ic('check_circle')}${s.name}</button></h2>${editable&&s.i<5?`<button class="icon" data-swap="${s.i}" aria-label="Cambiar ${s.name}">${ic('refresh')}</button>`:''}<span>${num(meters([s]))} m</span></div>
-  ${s.lines.map((l,b)=>`<div class="line"><div><p><strong>${lt(l)}</strong> ${esc(l.text)}</p><p class="muted">${detail(l)}</p></div>${editable?`<div class="row" style="flex-wrap:nowrap;gap:0"><button class="icon" data-step="${a},${b},-1" aria-label="Una repetición menos">${ic('remove')}</button><button class="icon" data-step="${a},${b},1" aria-label="Una repetición más">${ic('add')}</button></div>`:'<span></span>'}</div>`).join('')}</div>`).join('');
+  ${s.lines.map((l,b)=>`<div class="line"><div><p><strong>${lt(l)}</strong> ${esc(l.text)}</p><p class="muted">${detail(l)}${(()=>{const n=(notes[sel]||[]).find(x=>x.k===s.name&&x.l===lt(l)+' '+l.text);return n?' · tu tiempo '+fmtT(n.t):''})()}</p></div>${editable?`<div class="row" style="flex-wrap:nowrap;gap:0"><button class="icon" data-step="${a},${b},-1" aria-label="Una repetición menos">${ic('remove')}</button><button class="icon" data-step="${a},${b},1" aria-label="Una repetición más">${ic('add')}</button></div>`:'<span></span>'}</div>`).join('')}</div>`).join('');
   progress();
 }
 function workoutAll(){make();renderWorkout();[...$('workout').children].forEach((el,i)=>el.style.setProperty('--i',i));play($('workout'),'in')}
@@ -533,12 +556,12 @@ const teamAgain=()=>{custom=null;editable=false};
 
 // cada una guarda sus votos y lo que nadó en su propio documento
 async function save(){
-  if(!db){ls.set('vane-votes',votes);ls.set('vane-log',logs);ls.set('vane-go',goes);ls.set('vane-times',times);return}
+  if(!db){ls.set('vane-votes',votes);ls.set('vane-log',logs);ls.set('vane-go',goes);ls.set('vane-marks',marks);ls.set('vane-notes',notes);return}
   const days={},log={},go={};
   Object.values(goes).forEach(x=>{if(x.slot===me)go[x.date]=x.v});
   Object.values(votes).forEach(x=>{if(x.slot===me)days[x.date]=x.v});
   Object.values(logs).forEach(x=>{if(x.slot===me)log[x.date]={m:x.m,s:x.s,f:x.f||0,...(x.o&&{o:x.o})}});
-  const job=queue.then(()=>db.doc('votes/'+me).set({days,log,go,times}));queue=job.catch(()=>{});await job;
+  const job=queue.then(()=>db.doc('votes/'+me).set({days,log,go,marks,notes}));queue=job.catch(()=>{});await job;
 }
 function record(){
   if(sel>today||!people[me]||!canWrite||(db&&!votesReady))return;
@@ -610,50 +633,88 @@ $('workout').onclick=e=>{
   edited=true;renderWorkout();
 };
 
-// tiempos que anoto
+// tiempos: mis pruebas y notas de los entrenos
+const cleanMarks=a=>Array.isArray(a)?a.filter(x=>x&&typeof x.id==='string'&&(x.e==='p'||x.e==='a')&&Number.isFinite(+x.m)&&+x.m>0).map(x=>({id:x.id,e:x.e,m:+x.m,b:+x.b>0?+x.b:0,g:+x.g>0?+x.g:0})).slice(0,40):[];
+const cleanNotes=o=>{const r={};if(o&&typeof o==='object'&&!Array.isArray(o))Object.keys(o).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&Array.isArray(o[k])).sort().slice(-120).forEach(k=>{const l=o[k].filter(x=>x&&typeof x.k==='string'&&typeof x.l==='string'&&Number.isFinite(+x.t)&&+x.t>0).map(x=>({k:x.k.slice(0,40),l:x.l.slice(0,120),t:+x.t})).slice(0,60);if(l.length)r[k]=l});return r};
+const fmtT=sec=>{const c=Math.round(sec*100),h=Math.floor(c/360000),m=Math.floor(c%360000/6000),s=Math.floor(c%6000/100),k=c%100,p=n=>String(n).padStart(2,'0');return (h?h+':'+p(m)+':'+p(s):m?m+':'+p(s):s)+(k?','+p(k).replace(/0$/,''):'')};
+const readT=t=>{const x=String(t).trim().replace(',','.');let m=/^(\d{1,2}):([0-5]\d):([0-5]\d)(?:\.(\d{1,2}))?$/.exec(x),r;if(m)r=+m[1]*3600+ +m[2]*60+ +m[3]+(m[4]?+('0.'+m[4]):0);else if((m=/^(\d{1,3}):([0-5]\d)(?:\.(\d{1,2}))?$/.exec(x)))r=+m[1]*60+ +m[2]+(m[3]?+('0.'+m[3]):0);else{m=/^(\d{1,2})(?:\.(\d{1,2}))?$/.exec(x);if(!m||+m[1]>59)return null;r=+m[1]+(m[2]?+('0.'+m[2]):0)}return r>=5?r:null};
+const gap=d=>fmtT(d)+(d<60?' s':' min');
+function metaTab(v){$('metaGen').hidden=v!=='gen';$('metaTimes').hidden=v!=='times';document.querySelectorAll('#metaTabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===v))}
+$('metaTabs').onclick=e=>{const b=e.target.closest('button');if(b)metaTab(b.dataset.tab)};
+const renderMarks=()=>keep(drawMarks);
+function drawMarks(){
+  if(!marks.length){$('marks').innerHTML='<p class="muted">Agrega tus pruebas: tu mejor tiempo en competencia y, si quieres, tu meta.</p>';return}
+  const list=[...marks].sort((a,b)=>(a.e===b.e?0:a.e==='p'?-1:1)||a.m-b.m);
+  $('marks').innerHTML='<div class="block">'+list.map(x=>{
+    const both=x.b&&x.g,left=x.b-x.g,pct=both?Math.min(100,Math.round(x.g/x.b*100)):0,name=num(x.m)+' m '+(x.e==='p'?'piscina':'aguas abiertas');
+    return `<div class="mate"><div><p><strong>${num(x.m)} m</strong> <span class="muted">${x.e==='p'?'piscina':'aguas abiertas'}</span></p><p>${x.b?'Mejor '+fmtT(x.b):'Sin mejor tiempo'}${x.g?' → meta '+fmtT(x.g):''}</p>${both?`<div class="bar" role="progressbar" aria-label="Avance hacia la meta en ${name}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><span style="width:${pct}%"></span></div><p class="muted">${left>0?'Te faltan '+gap(left):'Meta lograda'}</p>`:''}</div><button class="icon" data-edit="${esc(x.id)}" aria-label="Editar ${name}">${ic('edit')}</button></div>`}).join('')+'</div>';
+}
 const DIST=[50,100,200,400,800,1500];
-const cleanTimes=a=>Array.isArray(a)?a.filter(x=>x&&typeof x.id==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.d)&&Number.isFinite(+x.m)&&+x.m>0&&Number.isFinite(+x.t)&&+x.t>0).map(x=>({id:x.id,d:x.d,m:+x.m,t:+x.t,n:typeof x.n==='string'?x.n.slice(0,80):''})).slice(-400):[];
-const fmtT=sec=>{const c=Math.round(sec*100),m=Math.floor(c/6000),s=Math.floor(c%6000/100),k=c%100;return (m?m+':'+String(s).padStart(2,'0'):s)+(k?','+String(k).padStart(2,'0').replace(/0$/,''):'')};
-const readT=t=>{const x=String(t).trim().replace(',','.');let m=/^(\d{1,3}):([0-5]\d)(?:\.(\d{1,2}))?$/.exec(x),r;if(m)r=+m[1]*60+ +m[2]+(m[3]?+('0.'+m[3]):0);else{m=/^(\d{1,2})(?:\.(\d{1,2}))?$/.exec(x);if(!m||+m[1]>59)return null;r=+m[1]+(m[2]?+('0.'+m[2]):0)}return r>=5?r:null};
-let showAll=false;
-const renderTimes=()=>keep(drawTimes);
-function drawTimes(){
-  if(!times.length){$('times').innerHTML='<p class="muted">Aún no anotas ningún tiempo.</p>';return}
-  const best={};times.forEach(x=>{if(!best[x.m]||x.t<best[x.m])best[x.m]=x.t});
-  const list=[...times].sort((a,b)=>b.d.localeCompare(a.d)||b.id.localeCompare(a.id)),shown=showAll?list:list.slice(0,8);
-  $('times').innerHTML=`<div class="block">${Object.keys(best).map(Number).sort((a,b)=>a-b).map(m=>`<div class="head"><p>${num(m)} m</p><strong>${fmtT(best[m])}</strong></div>`).join('')}</div>
-  <div class="block">${shown.map(x=>`<div class="mate"><div><p><strong>${num(x.m)} m</strong> ${fmtT(x.t)}${x.t===best[x.m]?' · mejor':''}</p><p class="muted">${esc(nice(x.d,{weekday:'short',day:'numeric',month:'short'}))}${x.n?' · '+esc(x.n):''}</p></div><button class="icon" data-del="${esc(x.id)}" aria-label="Borrar ${num(x.m)} m en ${fmtT(x.t)}">${ic('close')}</button></div>`).join('')}${list.length>8?`<button data-more>${showAll?'Ver menos':'Ver todos ('+list.length+')'}</button>`:''}</div>`;
+let mEnv='p',mDist=100,mId=null;
+const markSheet=()=>keep(drawMarkSheet);
+function markIn(){
+  const m=mDist||+$('mOther').value,b=$('mBest').value.trim(),g=$('mGoal').value.trim(),tb=b?readT(b):0,tg=g?readT(g):0;
+  return {m,tb,tg,bad:(b&&tb===null)||(g&&tg===null),ok:Number.isInteger(m)&&m>=25&&m<=30000&&tb!==null&&tg!==null&&(tb||tg)};
 }
-let tDist=100,tWhen=0;
-const timeSheet=()=>keep(drawTimeSheet);
-function timeIn(){const m=tDist||+$('tOther').value,t=readT($('tTime').value);return {m,t,ok:Number.isInteger(m)&&m>=25&&m<=10000&&t!==null}}
-function drawTimeSheet(){
-  $('tDist').innerHTML=[...DIST,0].map(v=>`<button data-v="${v}" aria-pressed="${tDist===v}">${v?num(v)+' m':'Otra'}</button>`).join('');
-  $('tWhen').innerHTML=['Hoy','Ayer','Antier'].map((t,i)=>`<button data-v="${i}" aria-pressed="${tWhen===i}">${t}</button>`).join('');
-  $('tOtherL').hidden=tDist!==0;checkTime();
+function drawMarkSheet(){
+  $('mEnv').innerHTML=[['p','Piscina'],['a','Aguas abiertas']].map(([v,t])=>`<button data-v="${v}" aria-pressed="${mEnv===v}">${t}</button>`).join('');
+  $('mDist').innerHTML=[...DIST,0].map(v=>`<button data-v="${v}" aria-pressed="${mDist===v}">${v?num(v)+' m':'Otra'}</button>`).join('');
+  $('mOtherL').hidden=mDist!==0;checkMark();
 }
-function checkTime(){const raw=$('tTime').value.trim();$('tErr').textContent=raw&&readT(raw)===null?'Escribe el tiempo así: 1:45,3 o 58,4':'';$('tSave').disabled=!timeIn().ok}
-function saveTimes(was){save().catch(()=>{times=was;renderTimes();toast('No se guardó el tiempo')})}
-$('addTime').onclick=()=>{
+function checkMark(){const v=markIn();$('mErr').textContent=v.bad?'Escribe el tiempo así: 1:45,3 o 58,4':'';$('mSave').disabled=!v.ok}
+function openMark(x){
   if(db&&!votesReady){toast('Todavía cargando');return}
-  tDist=100;tWhen=0;$('tOther').value='';$('tTime').value='';$('tNote').value='';drawTimeSheet();$('timeSheet').showModal();
+  mId=x?x.id:null;mEnv=x?x.e:'p';mDist=x?(DIST.includes(x.m)?x.m:0):100;
+  $('mOther').value=x&&!DIST.includes(x.m)?x.m:'';$('mBest').value=x&&x.b?fmtT(x.b):'';$('mGoal').value=x&&x.g?fmtT(x.g):'';
+  $('markTitle').textContent=x?'Editar prueba':'Agregar prueba';$('mDel').hidden=!x;drawMarkSheet();$('markSheet').showModal();
+}
+function saveMarks(was){save().catch(()=>{marks=was;renderMarks();toast('No se guardó')})}
+$('addMark').onclick=()=>openMark(null);
+$('markClose').onclick=()=>$('markSheet').close();
+$('markSheet').onclick=e=>{if(e.target!==$('markSheet'))return;const r=$('markSheet').getBoundingClientRect();if(e.clientY<r.top)$('markSheet').close()};
+$('mEnv').onclick=e=>{const b=e.target.closest('button');if(b){mEnv=b.dataset.v;markSheet()}};
+$('mDist').onclick=e=>{const b=e.target.closest('button');if(b){mDist=+b.dataset.v;markSheet();if(!mDist)$('mOther').focus()}};
+$('markSheet').oninput=checkMark;
+$('mSave').onclick=()=>{
+  const v=markIn();if(!v.ok)return;
+  const was=marks,same=marks.find(x=>x.e===mEnv&&x.m===v.m),id=mId||(same&&same.id)||'p'+Date.now().toString(36);
+  const keepOld=!mId&&same,row={id,e:mEnv,m:v.m,b:Math.round((v.tb||(keepOld?same.b:0))*100)/100,g:Math.round((v.tg||(keepOld?same.g:0))*100)/100};
+  marks=[...marks.filter(x=>x.id!==id&&!(x.e===mEnv&&x.m===v.m)),row].slice(0,40);
+  $('markSheet').close();renderMarks();saveMarks(was);
 };
-$('timeClose').onclick=()=>$('timeSheet').close();
-$('timeSheet').onclick=e=>{if(e.target!==$('timeSheet'))return;const r=$('timeSheet').getBoundingClientRect();if(e.clientY<r.top)$('timeSheet').close()};
-$('tDist').onclick=e=>{const b=e.target.closest('button');if(b){tDist=+b.dataset.v;timeSheet();if(!tDist)$('tOther').focus()}};
-$('tWhen').onclick=e=>{const b=e.target.closest('button');if(b){tWhen=+b.dataset.v;timeSheet()}};
-$('timeSheet').oninput=checkTime;
-$('tSave').onclick=()=>{
-  const v=timeIn();if(!v.ok)return;
-  const was=times,d=ymd(new Date(D(today)-tWhen*864e5));
-  times=[...times,{id:'t'+Date.now().toString(36),d,m:v.m,t:Math.round(v.t*100)/100,n:$('tNote').value.trim().slice(0,80)}].slice(-400);
-  $('timeSheet').close();renderTimes();saveTimes(was);
-};
-$('times').onclick=e=>{
-  if(e.target.closest('[data-more]')){showAll=!showAll;renderTimes();return}
-  const b=e.target.closest('[data-del]');if(!b)return;
+$('mDel').onclick=()=>{const was=marks;marks=marks.filter(x=>x.id!==mId);$('markSheet').close();renderMarks();saveMarks(was)};
+$('marks').onclick=e=>{const b=e.target.closest('[data-edit]');if(b)openMark(marks.find(x=>x.id===b.dataset.edit))};
+
+// anotar tiempos de un entreno
+const noteLabel=l=>lt(l)+' '+l.text;
+function noteFields(){return [...$('noteList').querySelectorAll('input')]}
+function checkNote(){
+  const f=noteFields(),bad=f.some(i=>i.value.trim()&&readT(i.value)===null);
+  const was=(notes[sel]||[]),now=f.map(i=>i.value.trim()?readT(i.value):0).filter(Boolean);
+  const changed=f.some(i=>{const o=was.find(x=>x.k===i.dataset.k&&x.l===i.dataset.l);return (o?fmtT(o.t):'')!==(i.value.trim()&&readT(i.value)!==null?fmtT(readT(i.value)):i.value.trim())});
+  $('noteErr').textContent=bad?'Escribe el tiempo así: 1:40 o 58,4':'';$('noteSave').disabled=bad||!changed;
+  void now;
+}
+$('note').onclick=()=>{
   if(db&&!votesReady){toast('Todavía cargando');return}
-  const was=times;times=times.filter(x=>x.id!==b.dataset.del);renderTimes();saveTimes(was);
+  const saved=notes[sel]||[];
+  $('noteList').innerHTML=W.map((s,a)=>{const n=saved.filter(x=>x.k===s.name).length;return `<div class="stack"><button data-sec="${a}" aria-expanded="false">${ic('add')}${esc(s.name)}<span class="muted">${n?n+(n===1?' tiempo':' tiempos'):''}</span></button><div class="stack" hidden>${s.lines.map(l=>{const o=saved.find(x=>x.k===s.name&&x.l===noteLabel(l));return `<label>${esc(noteLabel(l))}<input inputmode="decimal" autocomplete="off" placeholder="1:40" data-k="${esc(s.name)}" data-l="${esc(noteLabel(l))}" value="${o?fmtT(o.t):''}"></label>`}).join('')}</div></div>`}).join('');
+  checkNote();$('noteSheet').showModal();
+};
+$('noteList').onclick=e=>{
+  const b=e.target.closest('[data-sec]');if(!b)return;
+  const open=b.getAttribute('aria-expanded')!=='true',body=b.nextElementSibling;
+  b.setAttribute('aria-expanded',open);body.hidden=!open;b.querySelector('svg').outerHTML=ic(open?'remove':'add');
+  if(open)body.querySelector('input').focus();
+};
+$('noteList').oninput=checkNote;
+$('noteClose').onclick=()=>$('noteSheet').close();
+$('noteSheet').onclick=e=>{if(e.target!==$('noteSheet'))return;const r=$('noteSheet').getBoundingClientRect();if(e.clientY<r.top)$('noteSheet').close()};
+$('noteSave').onclick=()=>{
+  const was=notes,list=noteFields().filter(i=>i.value.trim()&&readT(i.value)!==null).map(i=>({k:i.dataset.k,l:i.dataset.l,t:Math.round(readT(i.value)*100)/100}));
+  notes={...notes};list.length?notes[sel]=list:delete notes[sel];
+  $('noteSheet').close();renderWorkout();
+  save().catch(()=>{notes=was;renderWorkout();toast('No se guardó')});
 };
 
 // instalar como app
@@ -692,7 +753,7 @@ function renderProfile(){
   canSave();
   if(!canWrite)$('saved').textContent='Solo puedes mirar. Pide que te inviten como editora.';
 }
-const all=()=>{renderProfile();renderGoal();renderTimes();renderCal();if(custom&&edited)P=who(me).pace;else make();renderWorkout()};
+const all=()=>{renderProfile();renderGoal();renderMarks();renderCal();if(custom&&edited)P=who(me).pace;else make();renderWorkout()};
 $('goProfile').onclick=()=>show('perfil');
 $('form').oninput=()=>{dirty=true;canSave();$('saved').textContent='';saveLabel('Guardar')};
 $('myDays').onclick=e=>{
@@ -805,7 +866,7 @@ $('splash').onclick=bye;setTimeout(bye,calm?0:2700);
     const uid=chosen()||await askWho();
     timer=setTimeout(local,10000);
     canWrite=true;
-    db=remote();me=uid;people={};votes={};logs={};goes={};times=[];
+    db=remote();me=uid;people={};votes={};logs={};goes={};marks=[];notes={};
     prefs=stash('vane-prefs');finals=stash('vane-final');done=stash('vane-done');
     const fail=()=>toast('No pude cargar los datos del equipo');
     db.collection('swimmers').onSnapshot(s=>{
@@ -817,13 +878,13 @@ $('splash').onclick=bye;setTimeout(bye,calm?0:2700);
       votes={};logs={};goes={};
       s.docs.forEach(x=>{
         Object.entries(x.data().days||{}).forEach(([date,v])=>votes[date+'_'+x.id]={date,slot:x.id,v});
-        if(x.id===me)times=cleanTimes(x.data().times);
+        if(x.id===me){marks=cleanMarks(x.data().marks);notes=cleanNotes(x.data().notes)}
         Object.entries(x.data().go||{}).forEach(([date,v])=>goes[date+'_'+x.id]={date,slot:x.id,v:v?1:0});
         Object.entries(x.data().log||{}).forEach(([date,l])=>logs[date+'_'+x.id]={date,slot:x.id,m:+l.m||0,s:+l.s||0,f:l.f?1:0,...(l.o&&{o:l.o})});
       });
       const first=!votesReady;
       if(!s.metadata||!s.metadata.fromCache)votesReady=true;
-      renderCal();renderTimes();
+      renderCal();renderMarks();
       if(first&&votesReady&&!(custom&&edited)){make();renderWorkout()}
     },fail);
   }catch{clearTimeout(timer);local()}
