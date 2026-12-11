@@ -482,7 +482,7 @@ const teamVotes=date=>`<div class="stack">${[...team()].sort((a,b)=>(logs[date+'
 
 const SAY={train:['Hoy toca nadar','Al agua, pato','El lago no se cruza solo','Un largo a la vez','Hoy se suman metros'],rest:['Descansar también es entrenar','Hoy descansan los hombros','Día seco, piernas arriba']};
 function greet(){
-  const p=plan(today),list=SAY.train;
+  const p=plan(today),list=SAY[p&&(goes[today+'_'+me]||{}).v!==0?'train':'rest'];
   $('greet').textContent=p&&p.race?'Hoy es el cruce':completed(today)?'Bien nadado hoy':list[Math.floor(D(today)/864e5)%list.length];
 }
 // secciones terminadas
@@ -536,7 +536,7 @@ function drawCal(){
   const att=sel>=today&&sel>=START&&sel<RACE&&people[me]&&!logs[sel+'_'+me]?`<button data-att>${mine==='si'?(sel===today?'Hoy no voy':'No voy'):(sel===today?'Hoy voy':'Voy')}</button>`:'';
   const list=past&&(p||team().some(id=>going(sel,id)))?teamVotes(sel):'';
   if(p&&p.race)$('day').innerHTML='<h2>Día del cruce</h2>';
-  else if(p)$('day').innerHTML=`<button class="primary" data-go>${ic('pool')}Ver entreno</button>${att}${list}`;
+  else if(p)$('day').innerHTML=`${mine==='no'&&sel>=today?'':`<button class="primary" data-go>${ic('pool')}Ver entreno</button>`}${att}${list}`;
   else $('day').innerHTML='<h2>Descanso</h2>'+(att||`<button data-free>${completed(sel)?'Ver entreno':'Nadar igual'}</button>`)+list;
   renderDock();
   $('hello').hidden=!!people[me]||state==='loading'||!canWrite;
