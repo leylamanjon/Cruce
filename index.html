@@ -216,7 +216,7 @@ section:not([hidden]),#day.in{animation:rise .35s ease-out}
 
 <dialog id="pickWho" aria-labelledby="pickTitle">
 <h2 id="pickTitle">¿Quién eres?</h2>
-<div class="stack"><button data-who="ley">Ley</button><button data-who="mika">Mika</button><button data-who="cami">Cami</button></div>
+<div class="stack"><button data-who="ley">Ley</button><button data-who="mika">Mika</button><button data-who="cami">Cami</button><button data-who="fer">Fernando</button></div>
 </dialog>
 <div id="toast" role="status"></div>
 <p class="sr" role="status" id="said"></p>
@@ -748,7 +748,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 
 const SB='https://poenjrfwmqimqdmckawj.supabase.co/rest/v1/vane_',KEY='sb_publishable_vq34Du88LNV_5U0Dvkflyw_WP3fLanv';
-const NAMES_WHO=['ley','mika','cami'];
+const NAMES_WHO=['ley','mika','cami','fer'];
 function remote(){
   const subs={};let writing=0,writes=0;
   const call=async(path,opt={})=>{
