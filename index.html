@@ -176,7 +176,7 @@ section:not([hidden]),#day.in{animation:rise .35s ease-out}
 <div class="photo"><div id="photo"></div><button class="primary" id="pick" aria-label="Cambiar foto"><svg class="ms" viewBox="0 0 32 32" aria-hidden="true"><path d="M29,26H3a1,1,0,0,1-1-1V8A1,1,0,0,1,3,7H9.46l1.71-2.55A1,1,0,0,1,12,4h8a1,1,0,0,1,.83.45L22.54,7H29a1,1,0,0,1,1,1V25A1,1,0,0,1,29,26ZM4,24H28V9H22a1,1,0,0,1-.83-.45L19.46,6H12.54L10.83,8.55A1,1,0,0,1,10,9H4Z"/><path d="M16,22a6,6,0,1,1,6-6A6,6,0,0,1,16,22Zm0-10a4,4,0,1,0,4,4A4,4,0,0,0,16,12Z"/></svg></button><input type="file" id="file" accept="image/*" hidden></div>
 <label>Nombre<input id="name" maxlength="24"></label>
 <label>Mis metas<textarea id="goal" rows="3" maxlength="400" placeholder="Ej. nadar mi posta sin parar"></textarea></label>
-<fieldset><legend>Qué días voy a nadar</legend><div class="week" id="myDays"></div></fieldset>
+<fieldset><legend>Qué días voy a nadar (opcional)</legend><div class="week" id="myDays"></div></fieldset>
 <label>Mi ritmo cada 100 m<input id="pace" placeholder="1:45"></label>
 <button class="primary" id="save">Guardar</button>
 <p class="muted" id="saved" role="status"></p>
@@ -345,7 +345,7 @@ const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const nice=(date,o={weekday:'long',day:'numeric',month:'long'})=>D(date).toLocaleDateString('es-BO',o);
 const START='2026-12-01',RACE='2027-05-15',METERS=3000;
 const DAYS=['lu','ma','mi','ju','vi','sá','do'],GEAR=['tabla','pull buoy','aletas','paletas','snorkel'];
-const clean=a=>Array.isArray(a)&&a.length?[...new Set(a.filter(n=>n>=1&&n<=7))]:[2,4,6];
+const clean=a=>Array.isArray(a)?[...new Set(a.filter(n=>n>=1&&n<=7))]:[2,4,6];
 
 const stored=ls.get('vane-people');
 let people=stored&&stored.yo?{yo:stored.yo}:{},votes=ls.get('vane-votes')||{},me='yo';
@@ -718,7 +718,6 @@ $('save').onclick=async()=>{
   if(!p||p<50||p>240){$('saved').textContent='Escribe el ritmo como 1:45.';return}
   const doc={slot:me,name:$('name').value.trim(),goal:$('goal').value.trim(),pace:p,photo:draftPhoto||old.photo||'',days:[...draftDays].sort()};
   if(!doc.name){$('saved').textContent='Escribe tu nombre.';return}
-  if(!draftDays.length){$('saved').textContent='Elige al menos un día.';return}
   const b=$('save');if(b.getAttribute('aria-busy')==='true')return;
   clearTimeout(saveTimer);$('saved').textContent='';saveLabel('Guardar',true);
   try{
