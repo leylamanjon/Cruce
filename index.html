@@ -5,10 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Vane versión robot</title>
 <meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161616" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Vane">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230f62fe'/%3E%3Cpath d='M4 20q6-6 12 0t12 0' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=add,calendar_month,casino,check_circle,chevron_left,chevron_right,close,dark_mode,flag,light_mode,person,photo_camera,pool,refresh,remove,thumb_down,thumb_up,tune&display=block">
 <style>
 /* Carbon Design System: temas white y g100, IBM Plex Sans, escala de 2/4/8, esquinas rectas */
 :root{--bg:#fff;--block:#f4f4f4;--field:#f4f4f4;--hover:#e8e8e8;--line:#8d8d8d;--ink:#161616;--muted:#525252;--accent:#0f62fe;--accent-hover:#0050e6;--on:#fff;--link:#0f62fe;--focus:#0f62fe;--veil:rgba(0,0,0,.6);--water:#d0e2ff;--track:#c6c6c6;--party:#fa4d56;
@@ -33,7 +39,7 @@ button.icon,.block button.icon,dialog button.icon{background:transparent;color:v
 button.primary:not(:disabled):hover{background:var(--accent-hover)}button:disabled{opacity:.5;cursor:default}
 :focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 button.primary:focus-visible,button[aria-pressed="true"]:focus-visible{box-shadow:inset 0 0 0 3px var(--bg)}
-.ms{font-family:'Material Symbols Sharp';font-size:var(--icon);line-height:1;width:var(--icon);overflow:hidden;white-space:nowrap}
+.ms{width:var(--icon);height:var(--icon);flex:none;fill:currentColor}
 label,legend{font-size:var(--t1);color:var(--muted);padding:0}
 label{display:flex;flex-direction:column;gap:var(--s1)}legend{margin-bottom:var(--s2)}
 fieldset{border:0;margin:0;padding:0;min-width:0}
@@ -43,8 +49,9 @@ input[type="range"]{padding:0;border:0;background:transparent;accent-color:var(-
 .av.big{width:6rem;height:6rem;font-size:var(--t3)}
 .photo{position:relative;align-self:center}
 .photo button{position:absolute;right:calc(-1 * var(--s1));bottom:calc(-1 * var(--s1));border-radius:50%;width:var(--tap);height:var(--tap);padding:0;border:var(--s1) solid var(--bg)}
-#focus button,#styles button,#gear button{border-radius:1.5rem;min-height:2.5rem}
+#focus button,#styles button,#gear button,#tDist button,#tWhen button{border-radius:1.5rem;min-height:2.5rem}
 #mode{gap:0;flex-wrap:nowrap}#mode button{flex:1}
+ol{margin:0;padding-left:var(--s4);display:flex;flex-direction:column;gap:var(--s2)}
 .mate{display:flex;align-items:center;gap:var(--s2)}.mate>div{flex:1;min-width:0;overflow-wrap:anywhere}.mate>.ms{color:var(--link)}
 .people{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s2)}
 .people>*{display:flex;flex-direction:column;align-items:center;gap:var(--s1);min-width:0;text-align:center;overflow-wrap:anywhere}
@@ -127,13 +134,13 @@ section:not([hidden]),#day.in{animation:rise .35s ease-out}
 </style>
 </head>
 <body>
-<div id="splash" aria-hidden="true"><span class="ms" aria-hidden="true">pool</span><p class="brand">Vane versión robot</p><p>App no profesional para nadadoras</p><i class="waves soft" aria-hidden="true"></i><i class="waves" aria-hidden="true"></i></div>
+<div id="splash" aria-hidden="true"><svg class="ms" viewBox="0 0 32 32" aria-hidden="true"><path d="M30,26H28a4.9316,4.9316,0,0,1-4-1.9873,5.0192,5.0192,0,0,1-8,0,5.0192,5.0192,0,0,1-8,0A4.9316,4.9316,0,0,1,4,26H2V24H4a3.44,3.44,0,0,0,3.0532-2.3215A.9712.9712,0,0,1,8,21a1.0069,1.0069,0,0,1,.9487.6838A3.4381,3.4381,0,0,0,12,24a3.44,3.44,0,0,0,3.0532-2.3215A.99.99,0,0,1,16,21a1.0069,1.0069,0,0,1,.9487.6838A3.4381,3.4381,0,0,0,20,24a3.44,3.44,0,0,0,3.0532-2.3215,1,1,0,0,1,1.8955.0053A3.4381,3.4381,0,0,0,28,24h2Z"/><path d="M23,17.5859l-8.707-8.707A2.9791,2.9791,0,0,0,12.1714,8H4v2h8.1714a.9933.9933,0,0,1,.7075.293L15.5859,13,10,18.5859,11.4141,20,17,14.4141,21.5859,19Z"/><path d="M20,10a4,4,0,1,1,4,4A4.0042,4.0042,0,0,1,20,10Zm2,0a2,2,0,1,0,2-2A2.0023,2.0023,0,0,0,22,10Z"/></svg><p class="brand">Vane versión robot</p><p>App no profesional para nadadoras</p><i class="waves soft" aria-hidden="true"></i><i class="waves" aria-hidden="true"></i></div>
 <main>
 <section id="calendario">
 <h1 id="greet"></h1>
 <div class="block" id="hello" hidden><h2>Completa tu perfil</h2><button class="primary" id="goProfile">Ir a mi perfil</button></div>
 <div class="stack">
-<div class="head"><button class="icon" id="prev" aria-label="Mes anterior"><span class="ms" aria-hidden="true">chevron_left</span></button><h2 id="month"></h2><button class="icon" id="next" aria-label="Mes siguiente"><span class="ms" aria-hidden="true">chevron_right</span></button></div>
+<div class="head"><button class="icon" id="prev" aria-label="Mes anterior"><svg class="ms" viewBox="0 0 32 32" aria-hidden="true"><path d="M10 16 20 6 21.4 7.4 12.8 16 21.4 24.6 20 26z"/></svg></button><h2 id="month"></h2><button class="icon" id="next" aria-label="Mes siguiente"><svg class="ms" viewBox="0 0 32 32" aria-hidden="true"><path d="M22 16 12 26 10.6 24.6 19.2 16 10.6 7.4 12 6z"/></svg></button></div>
 <div class="cal muted" aria-hidden="true"><span>lu</span><span>ma</span><span>mi</span><span>ju</span><span>vi</span><span>sá</span><span>do</span></div>
 <div class="cal" id="grid"></div>
 </div>
@@ -143,14 +150,14 @@ section:not([hidden]),#day.in{animation:rise .35s ease-out}
 <section id="entreno" hidden>
 <div class="stack">
 <div class="head"><div><h1 id="wTitle"></h1><p class="muted" id="wSub"></p></div>
-<div class="row" style="flex-wrap:nowrap"><button id="adjust" aria-label="Ajustar mi día" title="Ajustar mi día"><span class="ms" aria-hidden="true">tune</span></button><button id="dice" aria-label="Otro entreno al azar" title="Otro entreno al azar"><span class="ms" aria-hidden="true">casino</span></button></div></div>
+<div class="row" style="flex-wrap:nowrap"><button id="adjust" aria-label="Ajustar mi día" title="Ajustar mi día"><svg class="ms" viewBox="0 0 32 32" aria-hidden="true"><path d="M30,8h-4.1c-0.5-2.3-2.5-4-4.9-4s-4.4,1.7-4.9,4H2v2h14.1c0.5,2.3,2.5,4,4.9,4s4.4-1.7,4.9-4H30V8z M21,12c-1.7,0-3-1.3-3-3 s1.3-3,3-3s3,1.3,3,3S22.7,12,21,12z"/><path d="M2,24h4.1c0.5,2.3,2.5,4,4.9,4s4.4-1.7,4.9-4H30v-2H15.9c-0.5-2.3-2.5-4-4.9-4s-4.4,1.7-4.9,4H2V24z M11,20c1.7,0,3,1.3,3,3 s-1.3,3-3,3s-3-1.3-3-3S9.3,20,11,20z"/></svg></button><button id="dice" aria-label="Otro entreno al azar" title="Otro entreno al azar"><svg class="ms" viewBox="0 0 32 32" aria-hidden="true"><path d="M22.59,19.41,26.17,23H19.55l-4.37-7,4.37-7h6.62l-3.58,3.59L24,14l6-6L24,2,22.59,3.41,26.17,7H19.55a2,2,0,0,0-1.69.94L14,14.11,10.14,7.94A2,2,0,0,0,8.45,7H2V9H8.45l4.37,7L8.45,23H2v2H8.45a2,2,0,0,0,1.69-.94L14,17.89l3.86,6.17a2,2,0,0,0,1.69.94h6.62l-3.58,3.59L24,30l6-6-6-6Z"/></svg></button></div></div>
 </div>
 <div class="stack" id="workout"></div>
 </section>
 
 <section id="meta" hidden>
 <h1>Cruce de islas</h1>
-<div class="block"><h2 id="count"></h2><div class="lake"><span class="ms" aria-hidden="true">light_mode</span><div class="bar" id="bar" role="progressbar" aria-label="Camino hacia el cruce" aria-valuemin="0" aria-valuemax="100"><span></span></div><span class="ms" aria-hidden="true">dark_mode</span></div><p class="muted" id="when"></p></div>
+<div class="block"><h2 id="count"></h2><div class="lake"><svg class="ms" viewBox="0 0 32 32" aria-hidden="true"><path d="M15 2H17V7H15z"/><path d="M21.668 6.854H26.625999999999998V8.854H21.668z" transform="rotate(-45 24.147 7.853)"/><path d="M25 15H30V17H25z"/><path d="M23.147 21.668H25.147V26.625999999999998H23.147z" transform="rotate(-45 24.147 24.146)"/><path d="M15 25H17V30H15z"/><path d="M5.375 23.147H10.333V25.147H5.375z" transform="rotate(-45 7.853 24.146)"/><path d="M2 15H7V17H2z"/><path d="M6.854 5.375H8.854V10.333H6.854z" transform="rotate(-45 7.854 7.853)"/><path d="M16,12a4,4,0,1,1-4,4,4.0045,4.0045,0,0,1,4-4m0-2a6,6,0,1,0,6,6,6,6,0,0,0-6-6Z"/></svg><div class="bar" id="bar" role="progressbar" aria-label="Camino hacia el cruce" aria-valuemin="0" aria-valuemax="100"><span></span></div><svg class="ms" viewBox="0 0 32 32" aria-hidden="true"><path d="M13.5025,5.4136A15.0755,15.0755,0,0,0,25.096,23.6082a11.1134,11.1134,0,0,1-7.9749,3.3893c-.1385,0-.2782.0051-.4178,0A11.0944,11.0944,0,0,1,13.5025,5.4136M14.98,3a1.0024,1.0024,0,0,0-.1746.0156A13.0959,13.0959,0,0,0,16.63,28.9973c.1641.006.3282,0,.4909,0a13.0724,13.0724,0,0,0,10.702-5.5556,1.0094,1.0094,0,0,0-.7833-1.5644A13.08,13.08,0,0,1,15.8892,4.38,1.0149,1.0149,0,0,0,14.98,3Z"/></svg></div><p class="muted" id="when"></p></div>
 <div class="block">
 <div class="head"><p>Distancia</p><strong>7.500 m</strong></div>
 <div class="head"><p>Formato</p><strong>postas de 4</strong></div>
@@ -160,18 +167,20 @@ section:not([hidden]),#day.in{animation:rise .35s ease-out}
 </div>
 <div class="block"><h2 id="relay"></h2><div class="people" id="split"></div><p class="muted" id="missing"></p></div>
 <div class="stack"><h2>Metas del equipo</h2><div class="stack" id="goals"></div></div>
+<div class="stack"><div class="head"><h2>Mis tiempos</h2><button id="addTime"><svg class="ms" viewBox="0 0 32 32" aria-hidden="true"><path d="M17 15 17 8 15 8 15 15 8 15 8 17 15 17 15 24 17 24 17 17 24 17 24 15z"/></svg>Anotar</button></div><div class="stack" id="times"></div></div>
 </section>
 
 <section id="perfil" hidden>
 <h1>Mi perfil</h1>
 <div class="stack" id="form">
-<div class="photo"><div id="photo"></div><button class="primary" id="pick" aria-label="Cambiar foto"><span class="ms" aria-hidden="true">photo_camera</span></button><input type="file" id="file" accept="image/*" hidden></div>
+<div class="photo"><div id="photo"></div><button class="primary" id="pick" aria-label="Cambiar foto"><svg class="ms" viewBox="0 0 32 32" aria-hidden="true"><path d="M29,26H3a1,1,0,0,1-1-1V8A1,1,0,0,1,3,7H9.46l1.71-2.55A1,1,0,0,1,12,4h8a1,1,0,0,1,.83.45L22.54,7H29a1,1,0,0,1,1,1V25A1,1,0,0,1,29,26ZM4,24H28V9H22a1,1,0,0,1-.83-.45L19.46,6H12.54L10.83,8.55A1,1,0,0,1,10,9H4Z"/><path d="M16,22a6,6,0,1,1,6-6A6,6,0,0,1,16,22Zm0-10a4,4,0,1,0,4,4A4,4,0,0,0,16,12Z"/></svg></button><input type="file" id="file" accept="image/*" hidden></div>
 <label>Nombre<input id="name" maxlength="24"></label>
 <label>Mis metas<textarea id="goal" rows="3" maxlength="400" placeholder="Ej. nadar mi posta sin parar"></textarea></label>
 <fieldset><legend>Qué días voy a nadar</legend><div class="week" id="myDays"></div></fieldset>
 <label>Mi ritmo cada 100 m<input id="pace" placeholder="1:45"></label>
 <button class="primary" id="save">Guardar</button>
 <p class="muted" id="saved" role="status"></p>
+<button id="install"><svg class="ms" viewBox="0 0 32 32" aria-hidden="true"><path d="M26,24v4H6V24H4v4H4a2,2,0,0,0,2,2H26a2,2,0,0,0,2-2h0V24Z"/><path d="M26 14 24.59 12.59 17 20.17 17 2 15 2 15 20.17 7.41 12.59 6 14 16 24 26 14z"/></svg>Instalar app</button>
 <button id="exit">Salir</button>
 </div>
 </section>
@@ -179,13 +188,30 @@ section:not([hidden]),#day.in{animation:rise .35s ease-out}
 </main>
 
 <dialog id="sheet" aria-labelledby="sheetTitle">
-<div class="head"><h2 id="sheetTitle">Ajustar mi día</h2><button class="icon" id="close" aria-label="Cerrar"><span class="ms" aria-hidden="true">close</span></button></div>
+<div class="head"><h2 id="sheetTitle">Ajustar mi día</h2><button class="icon" id="close" aria-label="Cerrar"><svg class="ms" viewBox="0 0 32 32" aria-hidden="true"><path d="M17.4141 16 24 9.4141 22.5859 8 16 14.5859 9.4143 8 8 9.4141 14.5859 16 8 22.5859 9.4143 24 16 17.4141 22.5859 24 24 22.5859 17.4141 16z"/></svg></button></div>
 <div class="row" id="mode" role="group" aria-label="Ajustar por"></div>
 <label><span id="amountText"></span><input type="range" id="amount"></label>
 <fieldset><legend>Objetivo</legend><div class="row" id="focus"></div></fieldset>
 <fieldset><legend>Estilos</legend><div class="row" id="styles"></div></fieldset>
 <fieldset><legend>Material</legend><div class="row" id="gear"></div></fieldset>
 <button class="primary" id="apply">Aplicar</button>
+</dialog>
+
+<dialog id="timeSheet" aria-labelledby="timeTitle">
+<div class="head"><h2 id="timeTitle">Anotar tiempo</h2><button class="icon" id="timeClose" aria-label="Cerrar"><svg class="ms" viewBox="0 0 32 32" aria-hidden="true"><path d="M17.4141 16 24 9.4141 22.5859 8 16 14.5859 9.4143 8 8 9.4141 14.5859 16 8 22.5859 9.4143 24 16 17.4141 22.5859 24 24 22.5859 17.4141 16z"/></svg></button></div>
+<fieldset><legend>Distancia</legend><div class="row" id="tDist"></div></fieldset>
+<label id="tOtherL" hidden>Otra distancia en metros<input id="tOther" inputmode="numeric" maxlength="5" autocomplete="off"></label>
+<label>Tiempo<input id="tTime" inputmode="decimal" placeholder="1:45,3" autocomplete="off"></label>
+<fieldset><legend>Cuándo</legend><div class="row" id="tWhen"></div></fieldset>
+<label>Nota<input id="tNote" maxlength="80" placeholder="Ej. con aletas" autocomplete="off"></label>
+<p class="muted" id="tErr" role="status"></p>
+<button class="primary" id="tSave" disabled>Guardar</button>
+</dialog>
+
+<dialog id="installHelp" aria-labelledby="ihTitle">
+<div class="head"><h2 id="ihTitle">Instalar la app</h2><button class="icon" id="ihClose" aria-label="Cerrar"><svg class="ms" viewBox="0 0 32 32" aria-hidden="true"><path d="M17.4141 16 24 9.4141 22.5859 8 16 14.5859 9.4143 8 8 9.4141 14.5859 16 8 22.5859 9.4143 24 16 17.4141 22.5859 24 24 22.5859 17.4141 16z"/></svg></button></div>
+<ol id="ihSteps"></ol>
+<button class="primary" id="ihOk">Entendido</button>
 </dialog>
 
 <dialog id="pickWho" aria-labelledby="pickTitle">
@@ -195,12 +221,14 @@ section:not([hidden]),#day.in{animation:rise .35s ease-out}
 <div id="toast" role="status"></div>
 <p class="sr" role="status" id="said"></p>
 <nav aria-label="Menú">
-<button data-view="calendario" aria-label="Calendario" title="Calendario"><span class="ms" aria-hidden="true">calendar_month</span></button>
-<button data-view="entreno" aria-label="Entrenamiento" title="Entrenamiento"><span class="ms" aria-hidden="true">pool</span></button>
-<button data-view="meta" aria-label="Meta" title="Meta"><span class="ms" aria-hidden="true">flag</span></button>
-<button data-view="perfil" aria-label="Perfil" title="Perfil"><span class="ms" aria-hidden="true">person</span></button>
+<button data-view="calendario" aria-label="Calendario" title="Calendario"><svg class="ms" viewBox="0 0 32 32" aria-hidden="true"><path d="M26,4h-4V2h-2v2h-8V2h-2v2H6C4.9,4,4,4.9,4,6v20c0,1.1,0.9,2,2,2h20c1.1,0,2-0.9,2-2V6C28,4.9,27.1,4,26,4z M26,26H6V12h20 V26z M26,10H6V6h4v2h2V6h8v2h2V6h4V10z"/></svg></button>
+<button data-view="entreno" aria-label="Entrenamiento" title="Entrenamiento"><svg class="ms" viewBox="0 0 32 32" aria-hidden="true"><path d="M30,26H28a4.9316,4.9316,0,0,1-4-1.9873,5.0192,5.0192,0,0,1-8,0,5.0192,5.0192,0,0,1-8,0A4.9316,4.9316,0,0,1,4,26H2V24H4a3.44,3.44,0,0,0,3.0532-2.3215A.9712.9712,0,0,1,8,21a1.0069,1.0069,0,0,1,.9487.6838A3.4381,3.4381,0,0,0,12,24a3.44,3.44,0,0,0,3.0532-2.3215A.99.99,0,0,1,16,21a1.0069,1.0069,0,0,1,.9487.6838A3.4381,3.4381,0,0,0,20,24a3.44,3.44,0,0,0,3.0532-2.3215,1,1,0,0,1,1.8955.0053A3.4381,3.4381,0,0,0,28,24h2Z"/><path d="M23,17.5859l-8.707-8.707A2.9791,2.9791,0,0,0,12.1714,8H4v2h8.1714a.9933.9933,0,0,1,.7075.293L15.5859,13,10,18.5859,11.4141,20,17,14.4141,21.5859,19Z"/><path d="M20,10a4,4,0,1,1,4,4A4.0042,4.0042,0,0,1,20,10Zm2,0a2,2,0,1,0,2-2A2.0023,2.0023,0,0,0,22,10Z"/></svg></button>
+<button data-view="meta" aria-label="Meta" title="Meta"><svg class="ms" viewBox="0 0 32 32" aria-hidden="true"><path d="M6,30H4V2H28l-5.8,9L28,20H6ZM6,18H24.33L19.8,11l4.53-7H6Z"/></svg></button>
+<button data-view="perfil" aria-label="Perfil" title="Perfil"><svg class="ms" viewBox="0 0 32 32" aria-hidden="true"><path d="M16,4a5,5,0,1,1-5,5,5,5,0,0,1,5-5m0-2a7,7,0,1,0,7,7A7,7,0,0,0,16,2Z"/><path d="M26,30H24V25a5,5,0,0,0-5-5H13a5,5,0,0,0-5,5v5H6V25a7,7,0,0,1,7-7h6a7,7,0,0,1,7,7Z"/></svg></button>
 </nav>
 <script>
+const ICONS={'add': '<path d="M17 15 17 8 15 8 15 15 8 15 8 17 15 17 15 24 17 24 17 17 24 17 24 15z"/>', 'calendar_month': '<path d="M26,4h-4V2h-2v2h-8V2h-2v2H6C4.9,4,4,4.9,4,6v20c0,1.1,0.9,2,2,2h20c1.1,0,2-0.9,2-2V6C28,4.9,27.1,4,26,4z M26,26H6V12h20 V26z M26,10H6V6h4v2h2V6h8v2h2V6h4V10z"/>', 'casino': '<path d="M22.59,19.41,26.17,23H19.55l-4.37-7,4.37-7h6.62l-3.58,3.59L24,14l6-6L24,2,22.59,3.41,26.17,7H19.55a2,2,0,0,0-1.69.94L14,14.11,10.14,7.94A2,2,0,0,0,8.45,7H2V9H8.45l4.37,7L8.45,23H2v2H8.45a2,2,0,0,0,1.69-.94L14,17.89l3.86,6.17a2,2,0,0,0,1.69.94h6.62l-3.58,3.59L24,30l6-6-6-6Z"/>', 'check_circle': '<path d="M14 21.414 9 16.413 10.413 15 14 18.586 21.585 11 23 12.415 14 21.414z"/><path d="M16,2A14,14,0,1,0,30,16,14,14,0,0,0,16,2Zm0,26A12,12,0,1,1,28,16,12,12,0,0,1,16,28Z"/>', 'chevron_left': '<path d="M10 16 20 6 21.4 7.4 12.8 16 21.4 24.6 20 26z"/>', 'chevron_right': '<path d="M22 16 12 26 10.6 24.6 19.2 16 10.6 7.4 12 6z"/>', 'close': '<path d="M17.4141 16 24 9.4141 22.5859 8 16 14.5859 9.4143 8 8 9.4141 14.5859 16 8 22.5859 9.4143 24 16 17.4141 22.5859 24 24 22.5859 17.4141 16z"/>', 'dark_mode': '<path d="M13.5025,5.4136A15.0755,15.0755,0,0,0,25.096,23.6082a11.1134,11.1134,0,0,1-7.9749,3.3893c-.1385,0-.2782.0051-.4178,0A11.0944,11.0944,0,0,1,13.5025,5.4136M14.98,3a1.0024,1.0024,0,0,0-.1746.0156A13.0959,13.0959,0,0,0,16.63,28.9973c.1641.006.3282,0,.4909,0a13.0724,13.0724,0,0,0,10.702-5.5556,1.0094,1.0094,0,0,0-.7833-1.5644A13.08,13.08,0,0,1,15.8892,4.38,1.0149,1.0149,0,0,0,14.98,3Z"/>', 'flag': '<path d="M6,30H4V2H28l-5.8,9L28,20H6ZM6,18H24.33L19.8,11l4.53-7H6Z"/>', 'light_mode': '<path d="M15 2H17V7H15z"/><path d="M21.668 6.854H26.625999999999998V8.854H21.668z" transform="rotate(-45 24.147 7.853)"/><path d="M25 15H30V17H25z"/><path d="M23.147 21.668H25.147V26.625999999999998H23.147z" transform="rotate(-45 24.147 24.146)"/><path d="M15 25H17V30H15z"/><path d="M5.375 23.147H10.333V25.147H5.375z" transform="rotate(-45 7.853 24.146)"/><path d="M2 15H7V17H2z"/><path d="M6.854 5.375H8.854V10.333H6.854z" transform="rotate(-45 7.854 7.853)"/><path d="M16,12a4,4,0,1,1-4,4,4.0045,4.0045,0,0,1,4-4m0-2a6,6,0,1,0,6,6,6,6,0,0,0-6-6Z"/>', 'person': '<path d="M16,4a5,5,0,1,1-5,5,5,5,0,0,1,5-5m0-2a7,7,0,1,0,7,7A7,7,0,0,0,16,2Z"/><path d="M26,30H24V25a5,5,0,0,0-5-5H13a5,5,0,0,0-5,5v5H6V25a7,7,0,0,1,7-7h6a7,7,0,0,1,7,7Z"/>', 'photo_camera': '<path d="M29,26H3a1,1,0,0,1-1-1V8A1,1,0,0,1,3,7H9.46l1.71-2.55A1,1,0,0,1,12,4h8a1,1,0,0,1,.83.45L22.54,7H29a1,1,0,0,1,1,1V25A1,1,0,0,1,29,26ZM4,24H28V9H22a1,1,0,0,1-.83-.45L19.46,6H12.54L10.83,8.55A1,1,0,0,1,10,9H4Z"/><path d="M16,22a6,6,0,1,1,6-6A6,6,0,0,1,16,22Zm0-10a4,4,0,1,0,4,4A4,4,0,0,0,16,12Z"/>', 'pool': '<path d="M30,26H28a4.9316,4.9316,0,0,1-4-1.9873,5.0192,5.0192,0,0,1-8,0,5.0192,5.0192,0,0,1-8,0A4.9316,4.9316,0,0,1,4,26H2V24H4a3.44,3.44,0,0,0,3.0532-2.3215A.9712.9712,0,0,1,8,21a1.0069,1.0069,0,0,1,.9487.6838A3.4381,3.4381,0,0,0,12,24a3.44,3.44,0,0,0,3.0532-2.3215A.99.99,0,0,1,16,21a1.0069,1.0069,0,0,1,.9487.6838A3.4381,3.4381,0,0,0,20,24a3.44,3.44,0,0,0,3.0532-2.3215,1,1,0,0,1,1.8955.0053A3.4381,3.4381,0,0,0,28,24h2Z"/><path d="M23,17.5859l-8.707-8.707A2.9791,2.9791,0,0,0,12.1714,8H4v2h8.1714a.9933.9933,0,0,1,.7075.293L15.5859,13,10,18.5859,11.4141,20,17,14.4141,21.5859,19Z"/><path d="M20,10a4,4,0,1,1,4,4A4.0042,4.0042,0,0,1,20,10Zm2,0a2,2,0,1,0,2-2A2.0023,2.0023,0,0,0,22,10Z"/>', 'refresh': '<path d="M12,10H6.78A11,11,0,0,1,27,16h2A13,13,0,0,0,6,7.68V4H4v8h8Z"/><path d="M20,22h5.22A11,11,0,0,1,5,16H3a13,13,0,0,0,23,8.32V28h2V20H20Z"/>', 'remove': '<path d="M8 15H24V17H8z"/>', 'thumb_down': '<path d="M30,16V9a7.0078,7.0078,0,0,0-7-7H2V16H8.4648l3.5774,5.3662.8453,5.9165A2.0094,2.0094,0,0,0,14.8672,29H17a3.0033,3.0033,0,0,0,3-3V20h6A4.0045,4.0045,0,0,0,30,16ZM8,14H4V4H8Zm20,2a2.0025,2.0025,0,0,1-2,2H18v8a1.0008,1.0008,0,0,1-1,1H14.8672l-.9094-6.3662L10,14.6973V4H23a5.0057,5.0057,0,0,1,5,5Z"/>', 'thumb_up': '<path d="M26,12H20V6a3.0033,3.0033,0,0,0-3-3H14.8672a2.0094,2.0094,0,0,0-1.98,1.7173l-.8453,5.9165L8.4648,16H2V30H23a7.0078,7.0078,0,0,0,7-7V16A4.0045,4.0045,0,0,0,26,12ZM8,28H4V18H8Zm20-5a5.0057,5.0057,0,0,1-5,5H10V17.3027l3.9578-5.9365L14.8672,5H17a1.0008,1.0008,0,0,1,1,1v8h8a2.0025,2.0025,0,0,1,2,2Z"/>', 'tune': '<path d="M30,8h-4.1c-0.5-2.3-2.5-4-4.9-4s-4.4,1.7-4.9,4H2v2h14.1c0.5,2.3,2.5,4,4.9,4s4.4-1.7,4.9-4H30V8z M21,12c-1.7,0-3-1.3-3-3 s1.3-3,3-3s3,1.3,3,3S22.7,12,21,12z"/><path d="M2,24h4.1c0.5,2.3,2.5,4,4.9,4s4.4-1.7,4.9-4H30v-2H15.9c-0.5-2.3-2.5-4-4.9-4s-4.4,1.7-4.9,4H2V24z M11,20c1.7,0,3,1.3,3,3 s-1.3,3-3,3s-3-1.3-3-3S9.3,20,11,20z"/>', 'install': '<path d="M26,24v4H6V24H4v4H4a2,2,0,0,0,2,2H26a2,2,0,0,0,2-2h0V24Z"/><path d="M26 14 24.59 12.59 17 20.17 17 2 15 2 15 20.17 7.41 12.59 6 14 16 24 26 14z"/>'};
+const ic=(k,attr='aria-hidden="true"')=>`<svg class="ms" viewBox="0 0 32 32" ${attr}>${ICONS[k]}</svg>`;
 history.scrollRestoration='manual';
 if(location.hash)history.replaceState(null,'',location.pathname+location.search);
 const LAUNCH='2026-12-08',PARTY=['08-10','12-12','12-23'];
@@ -321,7 +349,7 @@ const clean=a=>Array.isArray(a)&&a.length?[...new Set(a.filter(n=>n>=1&&n<=7))]:
 
 const stored=ls.get('vane-people');
 let people=stored&&stored.yo?{yo:stored.yo}:{},votes=ls.get('vane-votes')||{},me='yo';
-let goes=ls.get('vane-go')||{},logs=ls.get('vane-log')||{},db=null,state='loading',canWrite=true,votesReady=false,queue=Promise.resolve();
+let times=ls.get('vane-times')||[],goes=ls.get('vane-go')||{},logs=ls.get('vane-log')||{},db=null,state='loading',canWrite=true,votesReady=false,queue=Promise.resolve();
 let today=ymd(new Date()),sel=today,view=D(today),custom=null,editable=false,edited=false,draft=null;
 
 const who=id=>({name:id===me?'Tú':'Nadadora',pace:105,goal:'',...(people[id]||{})});
@@ -383,7 +411,7 @@ function make(){
 }
 
 function keep(draw){
-  const a=document.activeElement,k=a&&a.dataset&&['d','v','day','vote','step','swap','check','go','free','att'].find(n=>n in a.dataset);
+  const a=document.activeElement,k=a&&a.dataset&&['d','v','day','vote','step','swap','check','go','free','att','del'].find(n=>n in a.dataset);
   const q=k&&a.parentElement.closest('[id]')?`#${a.parentElement.closest('[id]').id} [data-${k}="${a.dataset[k]}"]`:'';
   draw();
   if(q&&!a.isConnected){const el=document.querySelector(q);if(el)el.focus({preventScroll:true})}
@@ -403,7 +431,7 @@ function splash(x,y){
 
 const completed=date=>!!(finals[date]||(logs[date+'_'+me]||{}).f);
 const thumbs=date=>{const x=votes[date+'_'+me],v=x?x.v:0;
-  return [[1,'thumb_up','Me gustó'],[-1,'thumb_down','No me gustó']].map(([n,i,t])=>`<button data-vote="${n}" aria-pressed="${v===n}" aria-label="${t}" title="${t}"><span class="ms" aria-hidden="true">${i}</span></button>`).join('')};
+  return [[1,'thumb_up','Me gustó'],[-1,'thumb_down','No me gustó']].map(([n,i,t])=>`<button data-vote="${n}" aria-pressed="${v===n}" aria-label="${t}" title="${t}">${ic(i)}</button>`).join('')};
 // el botón fijo del entreno; los pulgares salen al completar
 function renderDock(){
   const on=!$('entreno').hidden&&sel<=today,t=$('thumbs');
@@ -429,7 +457,7 @@ async function attend(){
   save().catch(()=>{was?goes[id]=was:delete goes[id];draw();toast('No se guardó')});
 }
 const swam=l=>`${num(l.m)} m · ${Math.max(1,Math.round(l.s/60))} min`;
-const teamVotes=date=>`<div class="stack">${team().map(id=>{const x=votes[date+'_'+id],l=logs[date+'_'+id],st=going(date,id),skip=date===today&&(goes[date+'_'+id]||{}).v===0;return `<div class="mate">${avatar(id,st==='no'?'off':'')}<div><p>${esc(who(id).name)}</p><p class="muted">${l?swam(l):skip?'Hoy no voy':date===today?'Hoy no fui':'No fui'}</p></div>${x?`<span class="ms" role="img" aria-label="${x.v>0?'le gustó':'no le gustó'}">${x.v>0?'thumb_up':'thumb_down'}</span>`:''}</div>`}).join('')}</div>`;
+const teamVotes=date=>`<div class="stack">${team().map(id=>{const x=votes[date+'_'+id],l=logs[date+'_'+id],st=going(date,id),skip=date===today&&(goes[date+'_'+id]||{}).v===0;return `<div class="mate">${avatar(id,st==='no'?'off':'')}<div><p>${esc(who(id).name)}</p><p class="muted">${l?swam(l):skip?'Hoy no voy':date===today?'Hoy no fui':'No fui'}</p></div>${x?`${ic(x.v>0?'thumb_up':'thumb_down',`role="img" aria-label="${x.v>0?'le gustó':'no le gustó'}"`)}`:''}</div>`}).join('')}</div>`;
 
 const SAY={train:['Hoy toca nadar','Al agua, pato','El lago no se cruza solo','Un largo a la vez','Hoy se suman metros'],rest:['Descansar también es entrenar','Hoy descansan los hombros','Día seco, piernas arriba']};
 function greet(){
@@ -487,7 +515,7 @@ function drawCal(){
   const att=sel>=today&&sel>=START&&sel<RACE&&people[me]&&!logs[sel+'_'+me]?`<button data-att>${sel===today?'Hoy':'Ese día'} ${mine==='si'?'no voy':'voy'}</button>`:'';
   const list=past&&(p||team().some(id=>going(sel,id)))?teamVotes(sel):'';
   if(p&&p.race)$('day').innerHTML='<h2>Día del cruce</h2>';
-  else if(p)$('day').innerHTML=`<button class="primary" data-go><span class="ms" aria-hidden="true">pool</span>Ver entreno</button>${att}${list}`;
+  else if(p)$('day').innerHTML=`<button class="primary" data-go>${ic('pool')}Ver entreno</button>${att}${list}`;
   else $('day').innerHTML='<h2>Descanso</h2>'+(att||`<button data-free>${completed(sel)?'Ver entreno':'Nadar igual'}</button>`)+list;
   renderDock();
   $('hello').hidden=!!people[me]||state==='loading'||!canWrite;
@@ -496,8 +524,8 @@ const renderWorkout=()=>keep(drawWorkout);
 function drawWorkout(){
   $('wTitle').textContent=num(meters(W))+' m';
   $('wSub').textContent=Math.round(secs(W)/60)+' min · '+nice(sel);
-  $('workout').innerHTML=W.map((s,a)=>`<div class="block part${done[partKey(s)]?' done':''}"><div class="sec muted"><h2><button role="checkbox" data-check="${a}" aria-checked="${!!done[partKey(s)]}"><span class="ms" aria-hidden="true">check_circle</span>${s.name}</button></h2>${editable&&s.i<5?`<button class="icon" data-swap="${s.i}" aria-label="Cambiar ${s.name}"><span class="ms" aria-hidden="true">refresh</span></button>`:''}<span>${num(meters([s]))} m</span></div>
-  ${s.lines.map((l,b)=>`<div class="line"><div><p><strong>${lt(l)}</strong> ${esc(l.text)}</p><p class="muted">${detail(l)}</p></div>${editable?`<div class="row" style="flex-wrap:nowrap;gap:0"><button class="icon" data-step="${a},${b},-1" aria-label="Una repetición menos"><span class="ms" aria-hidden="true">remove</span></button><button class="icon" data-step="${a},${b},1" aria-label="Una repetición más"><span class="ms" aria-hidden="true">add</span></button></div>`:'<span></span>'}</div>`).join('')}</div>`).join('');
+  $('workout').innerHTML=W.map((s,a)=>`<div class="block part${done[partKey(s)]?' done':''}"><div class="sec muted"><h2><button role="checkbox" data-check="${a}" aria-checked="${!!done[partKey(s)]}">${ic('check_circle')}${s.name}</button></h2>${editable&&s.i<5?`<button class="icon" data-swap="${s.i}" aria-label="Cambiar ${s.name}">${ic('refresh')}</button>`:''}<span>${num(meters([s]))} m</span></div>
+  ${s.lines.map((l,b)=>`<div class="line"><div><p><strong>${lt(l)}</strong> ${esc(l.text)}</p><p class="muted">${detail(l)}</p></div>${editable?`<div class="row" style="flex-wrap:nowrap;gap:0"><button class="icon" data-step="${a},${b},-1" aria-label="Una repetición menos">${ic('remove')}</button><button class="icon" data-step="${a},${b},1" aria-label="Una repetición más">${ic('add')}</button></div>`:'<span></span>'}</div>`).join('')}</div>`).join('');
   progress();
 }
 function workoutAll(){make();renderWorkout();[...$('workout').children].forEach((el,i)=>el.style.setProperty('--i',i));play($('workout'),'in')}
@@ -505,12 +533,12 @@ const teamAgain=()=>{custom=null;editable=false};
 
 // cada una guarda sus votos y lo que nadó en su propio documento
 async function save(){
-  if(!db){ls.set('vane-votes',votes);ls.set('vane-log',logs);ls.set('vane-go',goes);return}
+  if(!db){ls.set('vane-votes',votes);ls.set('vane-log',logs);ls.set('vane-go',goes);ls.set('vane-times',times);return}
   const days={},log={},go={};
   Object.values(goes).forEach(x=>{if(x.slot===me)go[x.date]=x.v});
   Object.values(votes).forEach(x=>{if(x.slot===me)days[x.date]=x.v});
   Object.values(logs).forEach(x=>{if(x.slot===me)log[x.date]={m:x.m,s:x.s,f:x.f||0,...(x.o&&{o:x.o})}});
-  const job=queue.then(()=>db.doc('votes/'+me).set({days,log,go}));queue=job.catch(()=>{});await job;
+  const job=queue.then(()=>db.doc('votes/'+me).set({days,log,go,times}));queue=job.catch(()=>{});await job;
 }
 function record(){
   if(sel>today||!people[me]||!canWrite||(db&&!votesReady))return;
@@ -582,6 +610,67 @@ $('workout').onclick=e=>{
   edited=true;renderWorkout();
 };
 
+// tiempos que anoto
+const DIST=[50,100,200,400,800,1500];
+const cleanTimes=a=>Array.isArray(a)?a.filter(x=>x&&typeof x.id==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.d)&&Number.isFinite(+x.m)&&+x.m>0&&Number.isFinite(+x.t)&&+x.t>0).map(x=>({id:x.id,d:x.d,m:+x.m,t:+x.t,n:typeof x.n==='string'?x.n.slice(0,80):''})).slice(-400):[];
+const fmtT=sec=>{const c=Math.round(sec*100),m=Math.floor(c/6000),s=Math.floor(c%6000/100),k=c%100;return (m?m+':'+String(s).padStart(2,'0'):s)+(k?','+String(k).padStart(2,'0').replace(/0$/,''):'')};
+const readT=t=>{const x=String(t).trim().replace(',','.');let m=/^(\d{1,3}):([0-5]\d)(?:\.(\d{1,2}))?$/.exec(x),r;if(m)r=+m[1]*60+ +m[2]+(m[3]?+('0.'+m[3]):0);else{m=/^(\d{1,2})(?:\.(\d{1,2}))?$/.exec(x);if(!m||+m[1]>59)return null;r=+m[1]+(m[2]?+('0.'+m[2]):0)}return r>=5?r:null};
+let showAll=false;
+const renderTimes=()=>keep(drawTimes);
+function drawTimes(){
+  if(!times.length){$('times').innerHTML='<p class="muted">Aún no anotas ningún tiempo.</p>';return}
+  const best={};times.forEach(x=>{if(!best[x.m]||x.t<best[x.m])best[x.m]=x.t});
+  const list=[...times].sort((a,b)=>b.d.localeCompare(a.d)||b.id.localeCompare(a.id)),shown=showAll?list:list.slice(0,8);
+  $('times').innerHTML=`<div class="block">${Object.keys(best).map(Number).sort((a,b)=>a-b).map(m=>`<div class="head"><p>${num(m)} m</p><strong>${fmtT(best[m])}</strong></div>`).join('')}</div>
+  <div class="block">${shown.map(x=>`<div class="mate"><div><p><strong>${num(x.m)} m</strong> ${fmtT(x.t)}${x.t===best[x.m]?' · mejor':''}</p><p class="muted">${esc(nice(x.d,{weekday:'short',day:'numeric',month:'short'}))}${x.n?' · '+esc(x.n):''}</p></div><button class="icon" data-del="${esc(x.id)}" aria-label="Borrar ${num(x.m)} m en ${fmtT(x.t)}">${ic('close')}</button></div>`).join('')}${list.length>8?`<button data-more>${showAll?'Ver menos':'Ver todos ('+list.length+')'}</button>`:''}</div>`;
+}
+let tDist=100,tWhen=0;
+const timeSheet=()=>keep(drawTimeSheet);
+function timeIn(){const m=tDist||+$('tOther').value,t=readT($('tTime').value);return {m,t,ok:Number.isInteger(m)&&m>=25&&m<=10000&&t!==null}}
+function drawTimeSheet(){
+  $('tDist').innerHTML=[...DIST,0].map(v=>`<button data-v="${v}" aria-pressed="${tDist===v}">${v?num(v)+' m':'Otra'}</button>`).join('');
+  $('tWhen').innerHTML=['Hoy','Ayer','Antier'].map((t,i)=>`<button data-v="${i}" aria-pressed="${tWhen===i}">${t}</button>`).join('');
+  $('tOtherL').hidden=tDist!==0;checkTime();
+}
+function checkTime(){const raw=$('tTime').value.trim();$('tErr').textContent=raw&&readT(raw)===null?'Escribe el tiempo así: 1:45,3 o 58,4':'';$('tSave').disabled=!timeIn().ok}
+function saveTimes(was){save().catch(()=>{times=was;renderTimes();toast('No se guardó el tiempo')})}
+$('addTime').onclick=()=>{
+  if(db&&!votesReady){toast('Todavía cargando');return}
+  tDist=100;tWhen=0;$('tOther').value='';$('tTime').value='';$('tNote').value='';drawTimeSheet();$('timeSheet').showModal();
+};
+$('timeClose').onclick=()=>$('timeSheet').close();
+$('timeSheet').onclick=e=>{if(e.target!==$('timeSheet'))return;const r=$('timeSheet').getBoundingClientRect();if(e.clientY<r.top)$('timeSheet').close()};
+$('tDist').onclick=e=>{const b=e.target.closest('button');if(b){tDist=+b.dataset.v;timeSheet();if(!tDist)$('tOther').focus()}};
+$('tWhen').onclick=e=>{const b=e.target.closest('button');if(b){tWhen=+b.dataset.v;timeSheet()}};
+$('timeSheet').oninput=checkTime;
+$('tSave').onclick=()=>{
+  const v=timeIn();if(!v.ok)return;
+  const was=times,d=ymd(new Date(D(today)-tWhen*864e5));
+  times=[...times,{id:'t'+Date.now().toString(36),d,m:v.m,t:Math.round(v.t*100)/100,n:$('tNote').value.trim().slice(0,80)}].slice(-400);
+  $('timeSheet').close();renderTimes();saveTimes(was);
+};
+$('times').onclick=e=>{
+  if(e.target.closest('[data-more]')){showAll=!showAll;renderTimes();return}
+  const b=e.target.closest('[data-del]');if(!b)return;
+  if(db&&!votesReady){toast('Todavía cargando');return}
+  const was=times;times=times.filter(x=>x.id!==b.dataset.del);renderTimes();saveTimes(was);
+};
+
+// instalar como app
+let installEvent=null;
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+$('install').hidden=standalone();
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e});
+addEventListener('appinstalled',()=>{$('install').hidden=true;installEvent=null});
+$('install').onclick=async()=>{
+  if(installEvent){const e=installEvent;installEvent=null;e.prompt();await e.userChoice.catch(()=>{});return}
+  $('ihSteps').innerHTML=(ios?['Abre esta página en Safari.','Toca Compartir, el cuadrado con la flecha hacia arriba.','Elige Añadir a pantalla de inicio.','Toca Añadir.']:['Abre el menú del navegador, los tres puntos.','Elige Instalar app o Añadir a pantalla de inicio.','Confirma.']).map(t=>'<li>'+t+'</li>').join('');
+  $('installHelp').showModal();
+};
+$('ihClose').onclick=$('ihOk').onclick=()=>$('installHelp').close();
+if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+
 // meta y perfil
 let draftPhoto=null,dirty=false,draftDays=[2,4,6];
 const dayChips=()=>keep(()=>{$('myDays').innerHTML=DAYS.map((d,i)=>`<button data-day="${i+1}" aria-pressed="${draftDays.includes(i+1)}">${d}</button>`).join('')});
@@ -603,7 +692,7 @@ function renderProfile(){
   canSave();
   if(!canWrite)$('saved').textContent='Solo puedes mirar. Pide que te inviten como editora.';
 }
-const all=()=>{renderProfile();renderGoal();renderCal();if(custom&&edited)P=who(me).pace;else make();renderWorkout()};
+const all=()=>{renderProfile();renderGoal();renderTimes();renderCal();if(custom&&edited)P=who(me).pace;else make();renderWorkout()};
 $('goProfile').onclick=()=>show('perfil');
 $('form').oninput=()=>{dirty=true;canSave();$('saved').textContent='';saveLabel('Guardar')};
 $('myDays').onclick=e=>{
@@ -717,7 +806,7 @@ $('splash').onclick=bye;setTimeout(bye,calm?0:2700);
     const uid=chosen()||await askWho();
     timer=setTimeout(local,10000);
     canWrite=true;
-    db=remote();me=uid;people={};votes={};logs={};goes={};
+    db=remote();me=uid;people={};votes={};logs={};goes={};times=[];
     prefs=stash('vane-prefs');finals=stash('vane-final');done=stash('vane-done');
     const fail=()=>toast('No pude cargar los datos del equipo');
     db.collection('swimmers').onSnapshot(s=>{
@@ -729,12 +818,13 @@ $('splash').onclick=bye;setTimeout(bye,calm?0:2700);
       votes={};logs={};goes={};
       s.docs.forEach(x=>{
         Object.entries(x.data().days||{}).forEach(([date,v])=>votes[date+'_'+x.id]={date,slot:x.id,v});
+        if(x.id===me)times=cleanTimes(x.data().times);
         Object.entries(x.data().go||{}).forEach(([date,v])=>goes[date+'_'+x.id]={date,slot:x.id,v:v?1:0});
         Object.entries(x.data().log||{}).forEach(([date,l])=>logs[date+'_'+x.id]={date,slot:x.id,m:+l.m||0,s:+l.s||0,f:l.f?1:0,...(l.o&&{o:l.o})});
       });
       const first=!votesReady;
       if(!s.metadata||!s.metadata.fromCache)votesReady=true;
-      renderCal();
+      renderCal();renderTimes();
       if(first&&votesReady&&!(custom&&edited)){make();renderWorkout()}
     },fail);
   }catch{clearTimeout(timer);local()}
