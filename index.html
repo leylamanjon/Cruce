@@ -137,9 +137,11 @@ section:not([hidden]),#day.in{animation:rise .35s ease-out}
 .roll .ms{animation:roll .7s cubic-bezier(.3,.7,.3,1)}
 .drop{position:fixed;z-index:3;width:var(--s2);height:var(--s2);border-radius:50%;background:var(--accent);pointer-events:none;animation:drop .7s ease-out forwards}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#splash{display:none}}
+#loader{position:fixed;inset:0;z-index:99;background:var(--bg);display:flex;align-items:center;justify-content:center;transition:opacity .3s ease-out}#loader.off{opacity:0;pointer-events:none}#loader>div{width:min(240px,70vw);display:flex;flex-direction:column;gap:var(--s2)}.ldn{margin:0;font-size:1rem}.ldv{margin:0;font-size:.75rem;color:var(--muted)}
 </style>
 </head>
 <body>
+<div id="loader" role="status" aria-label="Cargando"><div><p class="ldn">Vane versión robot</p><div class="bar" aria-hidden="true"><span style="width:100%"></span></div><p class="ldv">v1.3</p></div></div>
 <div id="splash" aria-hidden="true"><svg class="ms" viewBox="0 0 32 32" aria-hidden="true"><path d="M30,26H28a4.9316,4.9316,0,0,1-4-1.9873,5.0192,5.0192,0,0,1-8,0,5.0192,5.0192,0,0,1-8,0A4.9316,4.9316,0,0,1,4,26H2V24H4a3.44,3.44,0,0,0,3.0532-2.3215A.9712.9712,0,0,1,8,21a1.0069,1.0069,0,0,1,.9487.6838A3.4381,3.4381,0,0,0,12,24a3.44,3.44,0,0,0,3.0532-2.3215A.99.99,0,0,1,16,21a1.0069,1.0069,0,0,1,.9487.6838A3.4381,3.4381,0,0,0,20,24a3.44,3.44,0,0,0,3.0532-2.3215,1,1,0,0,1,1.8955.0053A3.4381,3.4381,0,0,0,28,24h2Z"/><path d="M23,17.5859l-8.707-8.707A2.9791,2.9791,0,0,0,12.1714,8H4v2h8.1714a.9933.9933,0,0,1,.7075.293L15.5859,13,10,18.5859,11.4141,20,17,14.4141,21.5859,19Z"/><path d="M20,10a4,4,0,1,1,4,4A4.0042,4.0042,0,0,1,20,10Zm2,0a2,2,0,1,0,2-2A2.0023,2.0023,0,0,0,22,10Z"/></svg><p class="brand">Vane versión robot</p><p>App no profesional para nadadoras</p><i class="waves soft" aria-hidden="true"></i><i class="waves" aria-hidden="true"></i></div>
 <main>
 <section id="calendario">
@@ -902,6 +904,8 @@ $('splash').onclick=bye;setTimeout(bye,calm?0:2700);
     },fail);
   }catch{clearTimeout(timer);local()}
 })();
+
+(()=>{const l=document.getElementById('loader'),t=Date.now(),hide=()=>{if(l.classList.contains('off'))return;l.classList.add('off');setTimeout(()=>l.remove(),400)},chk=()=>{if(!db||votesReady||Date.now()-t>6000)setTimeout(hide,Math.max(0,700-(Date.now()-t)));else setTimeout(chk,150)};chk()})();
 </script>
 </body>
 </html>
