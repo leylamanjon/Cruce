@@ -147,7 +147,7 @@ section:not([hidden]),#day.in{animation:rise .35s ease-out}
 #finMsg.show{opacity:1;animation:finIn .45s ease-out}#finMsg.hide{opacity:0;animation:finOut .25s ease-in}
 #finMsg.show~.shore{opacity:.35;transition:opacity .4s .3s}
 #finMsg .top{flex:1;display:flex;flex-direction:column;justify-content:center;gap:var(--s3)}#finMsg .top>.ms{--icon:3rem}
-#finSaid{font-size:2rem;line-height:1.25;color:var(--on);cursor:pointer;margin:0}#finSaid b{font-weight:600}
+#finSaid{font-size:2rem;line-height:1.25;color:var(--on);margin:0}#finSaid b{font-weight:600}
 #finSaid .w{display:inline-block;overflow:hidden;vertical-align:top;position:relative;line-height:1.25;padding-bottom:.12em;margin-bottom:-.12em}
 #finSaid .w>span{display:inline-block;font-weight:600;transform:translateY(110%);animation:wup .5s cubic-bezier(.2,.8,.2,1) forwards}#finSaid.still .w>span{transform:none;animation:none}
 #finMsg .meters{font-size:1.5rem;font-weight:600;margin:0}
@@ -219,7 +219,7 @@ section:not([hidden]),#day.in{animation:rise .35s ease-out}
 </div>
 </section>
 <div id="dock" hidden><div><button id="note" aria-label="Anotar tiempos"><svg class="ms" viewBox="0 0 32 32" aria-hidden="true"><path d="M15 11H17V20H15z"/><path d="M13 2H19V4H13z"/><path d="M28,9,26.58,7.59,24.33,9.84a10.94,10.94,0,1,0,1.18,1.65ZM16,26a9,9,0,1,1,9-9A9,9,0,0,1,16,26Z"/></svg><span>Anotar tiempos</span></button><button id="finish" aria-pressed="false"><svg class="ms" viewBox="0 0 32 32" aria-hidden="true"><path d="M14 21.414 9 16.413 10.413 15 14 18.586 21.585 11 23 12.415 14 21.414z"/><path d="M16,2A14,14,0,1,0,30,16,14,14,0,0,0,16,2Zm0,26A12,12,0,1,1,28,16,12,12,0,0,1,16,28Z"/></svg>Completado<span class="ov" aria-hidden="true"><svg class="ms" viewBox="0 0 32 32" aria-hidden="true"><path d="M14 21.414 9 16.413 10.413 15 14 18.586 21.585 11 23 12.415 14 21.414z"/><path d="M16,2A14,14,0,1,0,30,16,14,14,0,0,0,16,2Zm0,26A12,12,0,1,1,28,16,12,12,0,0,1,16,28Z"/></svg>Completado</span></button><div id="thumbs" role="group" aria-label="¿Te gustó el entreno?"></div></div></div>
-<div id="fin" role="dialog" aria-modal="true" aria-label="Entrenamiento completado" aria-hidden="true"><div class="sea blue soft" id="seaInS"></div><div class="sea blue" id="seaIn"></div><div id="finMsg" tabindex="-1"><div class="top"><svg class="ms" viewBox="0 0 32 32" aria-hidden="true"><path d="M14 21.414 9 16.413 10.413 15 14 18.586 21.585 11 23 12.415 14 21.414z"/><path d="M16,2A14,14,0,1,0,30,16,14,14,0,0,0,16,2Zm0,26A12,12,0,1,1,28,16,12,12,0,0,1,16,28Z"/></svg><h1 id="finSaid">Acabas de nadar <span id="finMain"></span></h1><button class="sr" id="finNext">Cambiar la comparación</button><div id="finRt" hidden><div id="finSegs"></div><p id="finEnds"><span id="finA"></span><span id="finB"></span></p></div><p class="meters"><span id="finCnt">0</span> m</p></div><div id="finAct"></div></div><div class="shore" aria-hidden="true"></div><div class="sea white soft" id="seaOutS"></div><div class="sea white" id="seaOut"></div></div>
+<div id="fin" role="dialog" aria-modal="true" aria-label="Entrenamiento completado" aria-hidden="true"><div class="sea blue soft" id="seaInS"></div><div class="sea blue" id="seaIn"></div><div id="finMsg" tabindex="-1"><div class="top"><svg class="ms" viewBox="0 0 32 32" aria-hidden="true"><path d="M14 21.414 9 16.413 10.413 15 14 18.586 21.585 11 23 12.415 14 21.414z"/><path d="M16,2A14,14,0,1,0,30,16,14,14,0,0,0,16,2Zm0,26A12,12,0,1,1,28,16,12,12,0,0,1,16,28Z"/></svg><h1 id="finSaid">Acabas de nadar <span id="finMain"></span></h1><div id="finRt" hidden><div id="finSegs"></div><p id="finEnds"><span id="finA"></span><span id="finB"></span></p></div><p class="meters"><span id="finCnt">0</span> m</p></div><div id="finAct"></div></div><div class="shore" aria-hidden="true"></div><div class="sea white soft" id="seaOutS"></div><div class="sea white" id="seaOut"></div></div>
 </main>
 
 <dialog id="sheet" aria-labelledby="sheetTitle">
@@ -582,7 +582,6 @@ function fBuild(){
   requestAnimationFrame(()=>requestAnimationFrame(()=>bars.forEach(([f,v])=>{f.style.width=Math.max(v*100,4)+'%'})));
 }
 const fThumbs=()=>{$('finAct').innerHTML=thumbs(sel)+'<button id="finOut">Salir</button>'};
-function fNext(){fk=(fk+1)%FP.length;fPick();fBuild()}
 function celebrate(){
   fM=meters(W);if(!fM)return;
   let k;do{k=Math.floor(Math.random()*FP.length)}while(k===fk&&FP.length>1);fk=k;fPick();fThumbs();
@@ -596,8 +595,7 @@ function closeFin(){
   $('finMsg').classList.add('hide');$('seaOut').classList.add('go');$('seaOutS').classList.add('go');
   setTimeout(()=>{f.classList.remove('on');f.setAttribute('aria-hidden','true');$('finMsg').className='';if($('finish').offsetParent)$('finish').focus({preventScroll:true})},calm?0:1100);
 }
-$('finSaid').onclick=fNext;
-$('finNext').onclick=fNext;
+
 $('finAct').onclick=e=>{if(e.target.closest('#finOut'))closeFin()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeFin()});
 let rolls=0,lastRoll=0,toastTimer;
